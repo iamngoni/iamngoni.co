@@ -90,6 +90,24 @@ const projects: Project[] = [
   },
   // Recent Builds
   {
+    id: "zoba",
+    title: "Zoba",
+    description:
+      "A design tool for the Mac that you and your agents draw in together. You draw by hand and agents draw through MCP, in the same file at the same time. A design is a plain text file with one line per layer, so git can read it too.",
+    date: "2026",
+    githubUrl: "https://github.com/iamngoni/zoba",
+    status: "In daily use",
+    featured: true,
+    type: "desktop",
+    stack: ["Rust", "GPUI", "Skia", "MCP"],
+    highlights: [
+      "Any number of agents can work at the same time, in one design or in many",
+      "Every change is kept with who made it, and can be taken back",
+      "Opens .pen files, SVG, HTML and pictures, with no account and no cloud service",
+    ],
+    color: "from-portfolio-ink to-portfolio-moss",
+  },
+  {
     id: "rerout",
     title: "Rerout",
     description:
