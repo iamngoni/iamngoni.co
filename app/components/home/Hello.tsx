@@ -8,6 +8,7 @@
 /** Who this is: a portrait, a few sentences, and what the work is built with as a small wall. */
 import { yearsOfWork } from "~/lib/site";
 import { Drawing } from "../pencil/Drawing";
+import { Perch } from "../pencil/Perch";
 import { Stone } from "../pencil/Stone";
 import { Title } from "../pencil/Title";
 import { Portrait } from "./Portrait";
@@ -28,7 +29,7 @@ export function Hello({ today }: { today: string }) {
         <Title id="hello" big={64} small={48} className="lg:!leading-[1.1]" lasts={0.7}>
           {[
             { text: "Hi, I’m", lasts: 0.5 },
-            { text: "Ngonidzashe", from: 0.3 },
+            { text: "Ngonidzashe", from: 0.3, perch: [0, 0.52] },
             { text: "Mangudya.", from: 0.6 },
           ]}
         </Title>
@@ -37,7 +38,10 @@ export function Hello({ today }: { today: string }) {
           shipping production-ready products across multiple stacks. I work across Flutter, Rust, Python, and
           TypeScript — designing systems that are scalable, reliable, and intentionally engineered.
         </p>
-        <ul className="mt-9 flex flex-wrap lg:mt-[50px]" aria-label="What I build with">
+        <ul className="relative mt-9 flex flex-wrap lg:mt-[50px]" aria-label="What I build with">
+          <li aria-hidden="true" className="absolute right-[7%] top-0">
+            <Perch />
+          </li>
           {BUILT_WITH.map((name, i) => (
             <Stone
               key={name}

@@ -14,6 +14,7 @@ import type { StairsPlan } from "~/pencil/makers/stairs";
 import type { Place } from "~/pencil/stage";
 import { wordsIn } from "~/pencil/type";
 import { Art, Attach, Drawing } from "../pencil/Drawing";
+import { Perch } from "../pencil/Perch";
 import { usePointed, useStone } from "../pencil/Stone";
 import { Title } from "../pencil/Title";
 
@@ -27,7 +28,7 @@ export function HowIWork() {
   return (
     <Drawing className="px-edge pb-7 pt-20 lg:pt-[calc(126*var(--u))] xl:grid" aria-labelledby="work">
       <div className="xl:z-[1] xl:col-start-1 xl:row-start-1 xl:ml-[calc(660*var(--u))] xl:self-start">
-        <Title id="work" big={64} small={45}>
+        <Title id="work" big={64} small={45} perch={[0, 0.74]}>
           How I work
         </Title>
         <p className="mt-2.5 max-w-[360px] text-[16px] text-soft lg:mt-3 lg:max-w-[480px] lg:text-[17px]">
@@ -66,6 +67,9 @@ function Stair({ step: { title, tools }, number, first }: { step: Step; number: 
       >
         {title}
       </h3>
+      <div className="relative">
+        <Perch className={PERCHES[number]} />
+      </div>
       <ul className="flex flex-wrap" aria-label={`Tools to ${title.toLowerCase()}`}>
         {tools.map((tool, i) => (
           <ToolStone key={tool.name} tool={tool} number={first + i} />
@@ -74,6 +78,16 @@ function Stair({ step: { title, tools }, number, first }: { step: Step; number: 
     </li>
   );
 }
+
+/** Where the bird can sit on each step. From the side it needs a step that is long enough. */
+const PERCHES = [
+  "right-[17%] xl:right-auto xl:-left-14",
+  "right-[42%] xl:hidden",
+  "right-[14%] xl:right-7",
+  "right-[36%] xl:right-7",
+  "right-[16%] xl:hidden",
+  "right-[40%] xl:right-7",
+];
 
 /** How far each stone is moved to the right, so that no two joints are in one line. */
 const ASIDE = [26, 14, 9, 0, 0, 0, 16, 0, 13, 4, 0, 18, 6, 14, 10, 20, 5];

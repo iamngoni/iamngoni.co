@@ -15,6 +15,7 @@ import { planOf } from "~/lib/jobs";
 import { monthAngle, planPoint, planTower, wallAt, type PlanShape } from "~/pencil/enclosure";
 import type { Place } from "~/pencil/stage";
 import { Art } from "../pencil/Drawing";
+import { Perch } from "../pencil/Perch";
 
 /** The square is this much wider than the enclosure's radius. */
 const ROOM = 2.4;
@@ -119,6 +120,7 @@ export function JobsPlan(props: PlanProps) {
       >
         Today
       </span>
+      <Perch className="-ml-3" style={share([tower.x, tower.y])} />
       {children}
     </div>
   );

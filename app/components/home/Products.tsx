@@ -14,6 +14,7 @@ import { toothHeight } from "~/pencil/measure";
 import type { RuinPlan } from "~/pencil/makers/ruin";
 import type { Place } from "~/pencil/stage";
 import { Attach, Drawing } from "../pencil/Drawing";
+import { Perch } from "../pencil/Perch";
 import { Title } from "../pencil/Title";
 import { WeekBand } from "../pencil/WeekBand";
 import { Shown } from "../project/Shown";
@@ -24,7 +25,7 @@ export function Products() {
     <section aria-labelledby="products">
       <Drawing as="div" className="px-edge pt-20 lg:pt-[calc(33*var(--u))]">
         <div className="lg:flex lg:items-baseline lg:justify-between">
-          <Title id="products" big={64} small={45}>
+          <Title id="products" big={64} small={45} perch={[0, 0.52]}>
             Nine products
           </Title>
           <Link to="/code" className="link reach ring-focus hidden lg:inline-block">
@@ -121,8 +122,10 @@ function Stand({ product, alone, right, second }: StandProps) {
           phone={phone}
           label=""
           seed={130 + 10 * number + 3 * i}
-          className={sizeOf(product, alone)}
-        />
+          className={`relative ${sizeOf(product, alone)}`}
+        >
+          {i === screens.length - 1 && <Perch className={phone ? "left-[80%] top-[-1.9%]" : "left-[90%] top-[-3.5%]"} />}
+        </Shown>
       ))}
     </Link>
   );
@@ -155,6 +158,8 @@ function Stand({ product, alone, right, second }: StandProps) {
           way={() => `/code/${id}`}
           does={`open ${title}`}
         />
+        {/* On the grass in front of the wall */}
+        <Perch kind="low" className={`bottom-[22px] lg:bottom-[30px] ${number % 2 ? "left-[24%]" : "right-[24%]"}`} />
       </div>
     </article>
   );

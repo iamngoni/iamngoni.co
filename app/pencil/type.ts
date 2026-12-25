@@ -14,7 +14,7 @@ import type { Box } from "./shape";
 import type { Place } from "./stage";
 
 /** From the baseline up to the top of a text line's box, as a share of the letter size (Familjen Grotesk). */
-const ASCENT = 1.025;
+export const ASCENT = 1.025;
 
 function* textsIn(element: HTMLElement): Generator<Text> {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);

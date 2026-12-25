@@ -13,6 +13,8 @@ import { nameOf, type Project } from "~/lib/projects";
 import type { Place } from "~/pencil/stage";
 import { Art, Attach } from "./Drawing";
 import { groundsIn } from "./grounds";
+import { HEADS } from "./heads";
+import { Perch } from "./Perch";
 
 /** The room one bird needs at full size: how far to the next one, and how high the highest stands. */
 const PITCH = 147;
@@ -29,9 +31,11 @@ interface BirdsProps {
   /** Classes for the height of the row on a wide screen, when it is not to be as high as it could be. */
   room?: string;
   from?: number;
+  /** The living bird may sit on some of them. */
+  perch?: boolean;
 }
 
-export function Birds({ apps, className = "", room = "", from = 0 }: BirdsProps) {
+export function Birds({ apps, className = "", room = "", from = 0, perch }: BirdsProps) {
   const list = useRef<HTMLUListElement>(null);
   return (
     <ul ref={list} className={`grid grid-cols-4 gap-y-4 ${className}`}>
@@ -55,7 +59,11 @@ export function Birds({ apps, className = "", room = "", from = 0 }: BirdsProps)
                   },
                 },
               ]}
-            />
+            >
+              {perch && HEADS[i] && (
+                <Perch style={{ left: "50%", bottom: `min(${HEADS[i]}px, ${(100 * HEADS[i]) / HIGH}%)` }} />
+              )}
+            </Art>
             <span className="mt-3 block px-2 text-[13px] font-semibold leading-[1.38] [text-wrap:balance] max-[399px]:px-0 max-[359px]:text-[11.5px] sm:px-0 lg:mt-[26px] lg:text-[16px]">
               <span className="opens">{nameOf(app)}</span>
             </span>

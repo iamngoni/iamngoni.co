@@ -11,6 +11,7 @@ import { EightBirds } from "~/components/home/EightBirds";
 import { End } from "~/components/home/End";
 import { Hello } from "~/components/home/Hello";
 import { HowIWork } from "~/components/home/HowIWork";
+import { LivingBird } from "~/components/home/LivingBird";
 import { Opening } from "~/components/home/Opening";
 import { Products } from "~/components/home/Products";
 import { SevenJobs } from "~/components/home/SevenJobs";
@@ -45,6 +46,7 @@ function Home() {
         <Words posts={posts} poems={poems} />
       </main>
       <End year={year} part={last} />
+      <LivingBird />
     </>
   );
 }

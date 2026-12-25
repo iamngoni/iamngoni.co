@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { shortDate } from "~/lib/dates";
 import type { Place } from "~/pencil/stage";
 import { Art, Drawing } from "../pencil/Drawing";
+import { Perch } from "../pencil/Perch";
 import { Title } from "../pencil/Title";
 
 interface WordsProps {
@@ -44,10 +45,13 @@ export function Words({ posts, poems }: WordsProps) {
         ))}
       </Side>
       <Art
-        className="mx-auto mb-[68px] mt-8 h-[calc(560*var(--p))] w-[calc(360*var(--p))] lg:my-0 lg:mt-[calc(20*var(--u))] lg:h-[calc(660*var(--u))] lg:w-full"
+        className="relative mx-auto mb-[68px] mt-8 h-[calc(560*var(--p))] w-[calc(360*var(--p))] lg:my-0 lg:mt-[calc(20*var(--u))] lg:h-[calc(660*var(--u))] lg:w-full"
         label="A pencil drawing of the narrow passage between two high walls at Great Zimbabwe."
         pieces={[{ part: "passage", options: passage, lasts: 2.4 }]}
-      />
+      >
+        <Perch className="left-[10%] top-[4%]" />
+        <Perch className="left-[52%] top-[96%]" />
+      </Art>
       <Side
         id="verses"
         lines={["Verses from", "the quiet hours"]}
@@ -87,7 +91,7 @@ function Side({ id, lines: [first, second], more: [to, label], className = "", c
   return (
     <section aria-labelledby={id} className={`flex flex-col ${className}`}>
       <Title id={id} big={48} small={45} lasts={0.7}>
-        {[{ text: first }, { text: second, from: 0.35 }]}
+        {[{ text: first, perch: [0, 0.52] }, { text: second, from: 0.35 }]}
       </Title>
       <ul className="mt-7 space-y-[22px] lg:mt-[calc(38*var(--u))] lg:min-h-[calc(414*var(--u))] lg:pb-7 lg:max-xl:flex-1">{children}</ul>
       <div className="mt-7 lg:mt-3">

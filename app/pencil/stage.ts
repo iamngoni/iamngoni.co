@@ -228,6 +228,18 @@ export class Drawing {
   }
 }
 
+/** A drawing that can be laid anywhere: a picture with its upper left corner. */
+export interface Picture {
+  canvas: HTMLCanvasElement;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The colour of the page. */
+const PAPER = "#f8f8f6";
+
 /** Three figures behind the point are enough to tell two places apart. */
 const rounded = (_key: string, value: unknown) =>
   typeof value === "number" ? Math.round(value * 1000) / 1000 : value;
@@ -252,6 +264,8 @@ class Stage {
   private waiting = 1;
   /** Set while a page is shown that was already drawn before. */
   hurry = false;
+  /** Comes when there is paper, and a pencil if this browser has one. */
+  private readonly ready: Promise<void>;
 
   constructor() {
     const soon = () => this.measureLater();
@@ -274,7 +288,7 @@ class Stage {
       this.letters = true;
       this.measureSoon();
     });
-    this.studio.paper(ratioNow()).then(
+    this.ready = this.studio.paper(ratioNow()).then(
       (paper) => {
         this.paper = paper;
         this.pencil = Pencil.create(paper);
@@ -298,6 +312,32 @@ class Stage {
 
   drop(ink: Ink): void {
     this.pencil?.drop(ink);
+  }
+
+  /** One drawing as a picture of its own, cut out of paper. Gives null when there is no pencil for it. */
+  async picture(job: Job): Promise<Picture | null> {
+    await this.ready;
+    if (!this.pencil) return null;
+    const { strokes, cover = [] } = await this.studio.made(job);
+    const ratio = ratioNow();
+    const [x, y, right, bottom] = around(strokes.boxes);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil((right - x) * ratio);
+    canvas.height = Math.ceil((bottom - y) * ratio);
+    const pen = canvas.getContext("2d");
+    if (!pen) return null;
+    pen.setTransform(ratio, 0, 0, ratio, -x * ratio, -y * ratio);
+    pen.fillStyle = PAPER;
+    for (const shape of cover) {
+      pen.beginPath();
+      for (let i = 0; i < shape.length; i += 2) pen.lineTo(shape[i], shape[i + 1]);
+      pen.fill();
+    }
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    const ink: Ink = { strokes, buffer: null };
+    const done = this.pencil.draw(ink, pen, { ratio, x: -x, y: -y }, -1, END);
+    this.pencil.drop(ink);
+    return done ? { canvas, x, y, width: canvas.width / ratio, height: canvas.height / ratio } : null;
   }
 
   /** Something changed its place: in one drawing, or anywhere on the page. */
@@ -541,6 +581,18 @@ class Stage {
     sketch.drawn = to;
     return true;
   }
+}
+
+/** Whole units around all strokes, with a little room. */
+function around(boxes: Float32Array): Box {
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < boxes.length; i += 4) {
+    left = Math.min(left, boxes[i]);
+    top = Math.min(top, boxes[i + 1]);
+    right = Math.max(right, boxes[i + 2]);
+    bottom = Math.max(bottom, boxes[i + 3]);
+  }
+  return [Math.floor(left) - 2, Math.floor(top) - 2, Math.ceil(right) + 2, Math.ceil(bottom) + 2];
 }
 
 /** Without a graphics card a piece appears when it is finished. */

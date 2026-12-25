@@ -11,6 +11,7 @@ import type { Year } from "~/lib/activity";
 import { wallInWords, type Part } from "~/lib/wall";
 import type { Place } from "~/pencil/stage";
 import { Drawing } from "../pencil/Drawing";
+import { Perch } from "../pencil/Perch";
 import { Title } from "../pencil/Title";
 import { YearWall } from "./YearWall";
 
@@ -57,7 +58,11 @@ export function Opening({ year, part, total }: { year: Year; part: Part; total: 
         lasts={3.2}
         className="relative -mx-edge mt-7 h-[calc(100vw*1.373)] max-h-[860px] lg:absolute lg:inset-0 lg:m-0 lg:h-auto lg:max-h-none"
         label="A pencil drawing of the Conical Tower and the Great Enclosure’s outer wall at Great Zimbabwe, with a tree and two aloes."
-      />
+      >
+        {/* The bird sits on top of the tower first. It can also sit on the great wall and in the grass, see fit above */}
+        <Perch className="left-[58.5%] top-[min(160px,25.69vw)] lg:left-[calc(50%+326*var(--scene)+max(0px,0.22*(1060px-100vw)))] lg:top-[calc(178*var(--scene))]" />
+        <Perch className="left-[calc(58.5%-min(257px,41.2vw))] top-[min(799px,128.1vw)] lg:left-[calc(50%+40*var(--scene)+max(0px,0.22*(1060px-100vw)))] lg:top-[calc(888*var(--scene))]" />
+      </YearWall>
     </Drawing>
   );
 }

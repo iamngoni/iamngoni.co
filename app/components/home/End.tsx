@@ -5,7 +5,7 @@
 //  Created by Ngonidzashe Mangudya on 25/12/2026.
 //  Copyright (c) 2026 Codecraft Solutions.
 //
-/** The wall goes on with the rest of the year, and then only as an idea in blue. An eagle flies off. */
+/** The wall goes on with the rest of the year, and then only as an idea in blue. The bird sits on today. */
 import type { Year } from "~/lib/activity";
 import type { Part } from "~/lib/wall";
 import type { Place } from "~/pencil/stage";
@@ -25,8 +25,9 @@ export function End({ year, part }: { year: Year; part: Part }) {
     const scale = (0.6 * Math.min(width, 560)) / 402;
     return { name: "closing" as const, laid, scale, thin: 0.72, x: -470 * scale, y: 30 };
   };
+  // Where nothing moves the living bird stays on its tower, so there is one here as well
   const eagle = ({ width }: Place) => {
-    if (width < 720) return null;
+    if (width < 720 || !matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
     const flying = { yaw: 31, pitch: 8, bank: 3, lift: 34, bend: -8, fold: 10 };
     if (width < 900) return { x: width - 118, y: 84, size: 104, ...flying };
     const u = Math.min(1, width / 1440);
@@ -40,13 +41,15 @@ export function End({ year, part }: { year: Year; part: Part }) {
           part={part}
           scene={scene}
           lasts={3}
+          scroll={[0.92, 0.16]}
+          perch
           also={[{ part: "eagle", options: eagle, from: 2.4, lasts: 0.8 }]}
           className="absolute -inset-x-edge top-0 h-[calc(580*var(--p))] lg:h-[calc(840*var(--scene))]"
           label="A pencil drawing of the great wall. It is finished on the left; to the right it goes on as an outline in blue."
         />
         <div className="relative w-fit">
           <Title id="end" big={76} small={38} look="dark" lasts={0.8} className="lg:!leading-[1.13]">
-            {[{ text: "Building the future," }, { text: "one commit at a time", from: 0.4 }]}
+            {[{ text: "Building the future,", perch: [1, 0.52] }, { text: "one commit at a time", from: 0.4 }]}
           </Title>
         </div>
       </div>

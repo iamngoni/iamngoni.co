@@ -9,7 +9,7 @@
  * A product on a laptop or a phone. First the pencil draws what is on the screen, as fast as the page is
  * scrolled, and when the drawing is finished it gets its colours.
  */
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { productOf } from "~/lib/pictures";
 import type { Place } from "~/pencil/stage";
 import { Art } from "../pencil/Drawing";
@@ -22,13 +22,14 @@ interface ShownProps {
   label: string;
   seed: number;
   className: string;
+  children?: ReactNode;
 }
 
 /** How round the corners of a laptop's picture are, in pixels. */
 const CORNER = 3;
 const onScreen = ({ width, height }: Place) => ({ screen: [0, 0, width, height] as const });
 
-export function Shown({ name, phone, label, seed, className }: ShownProps) {
+export function Shown({ name, phone, label, seed, className, children }: ShownProps) {
   const image = useRef<HTMLImageElement>(null);
   const { colour, sketch } = productOf(name, phone);
   return (
@@ -63,6 +64,7 @@ export function Shown({ name, phone, label, seed, className }: ShownProps) {
         className="wash h-full w-full"
         style={{ borderRadius: phone ? "10.74% / 4.97%" : CORNER }}
       />
+      {children}
     </Art>
   );
 }

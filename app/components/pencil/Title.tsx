@@ -11,8 +11,9 @@
  */
 import { useRef, type CSSProperties, type ElementType } from "react";
 import type { LetterStyle } from "~/pencil/makers/letters";
-import { lettersIn, sizeOf } from "~/pencil/type";
+import { ASCENT, lettersIn, sizeOf } from "~/pencil/type";
 import { usePiece } from "./Drawing";
+import { Perch } from "./Perch";
 
 interface LineProps {
   text: string;
@@ -20,9 +21,11 @@ interface LineProps {
   /** Seconds before the pencil begins, and how long it writes. */
   from?: number;
   lasts?: number;
+  /** The bird may sit on one of its letters: which one, counted from the end, and how high that is, in letter sizes. */
+  perch?: readonly [letter: number, up: number];
 }
 
-function Line({ text, look = "plain", from = 0, lasts = 0.9, whole }: LineProps & { whole: boolean }) {
+function Line({ text, look = "plain", from = 0, lasts = 0.9, perch, whole }: LineProps & { whole: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   usePiece(ref, {
     part: "letters",
@@ -40,10 +43,21 @@ function Line({ text, look = "plain", from = 0, lasts = 0.9, whole }: LineProps 
   });
   return (
     <span ref={ref} className={`drawn block ${whole ? "whitespace-nowrap" : ""}`}>
-      {text}
+      {perch ? <Perched text={text} letter={text.length - perch[0]} up={perch[1]} /> : text}
     </span>
   );
 }
+
+const Perched = ({ text, letter, up }: { text: string; letter: number; up: number }) => (
+  <>
+    {text.slice(0, letter - 1)}
+    <span className="relative">
+      {text.slice(letter - 1, letter)}
+      <Perch className="left-1/2" style={{ top: `${ASCENT - up}em` }} />
+    </span>
+    {text.slice(letter)}
+  </>
+);
 
 interface TitleProps {
   as?: ElementType;
@@ -55,6 +69,7 @@ interface TitleProps {
   look?: LetterStyle;
   from?: number;
   lasts?: number;
+  perch?: LineProps["perch"];
   /** Either one text that breaks where it has to, or whole lines, each with its own look. */
   children: string | readonly LineProps[];
 }

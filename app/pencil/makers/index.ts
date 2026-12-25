@@ -10,6 +10,7 @@
  * worker and on the main thread. All places are measured from the top left corner of the element that
  * the part belongs to, in units of the page.
  */
+import { FEET, poseOf, SPAN, type Frame } from "../../bird/frames";
 import type { PlanShape, Wall } from "../enclosure";
 import { fileOf, read } from "../files";
 import { BLUE } from "../leads";
@@ -49,6 +50,7 @@ import {
   type Breach,
   type Doorway,
 } from "./places";
+import { drawPerched } from "./perch";
 import { drawPlan, drawWall, type PlanStyle } from "./plan";
 import { drawPoemLine, drawPoemRest, drawPoemStones, drawPoemWall } from "./poem";
 import { drawPortrait, type PortraitFile } from "./portrait";
@@ -87,6 +89,8 @@ export interface Parts {
   pillar: { index: number; x: number; ground: number; scale?: number };
   feather: { x: number; y: number; long: number; turn: number };
   eagle: EaglePose;
+  /** One drawing of the living bird, with its middle at 0. `size` is its height when it sits. */
+  living: { frame: Frame; size: number };
   plan: PlanStyle & { shape: PlanShape; walls: Wall[] };
   wall: { shape: PlanShape; wall: Wall; stone?: number };
   passage: Fit;
@@ -137,6 +141,8 @@ export interface Made {
   marks?: Float32Array;
   /** Some letters are not known to the pencil. The page shows its own type instead. */
   unable?: boolean;
+  /** The outlines (x, y, x, y ...) of what nothing behind it can be seen through. */
+  cover?: Float32Array[];
 }
 
 /** Reads the file that a part is drawn from, if it has one. */
@@ -182,7 +188,7 @@ type Maker<K extends PartName> = (
   sheet: Sheet,
   options: Parts[K],
   size: { width: number; height: number; seed: number },
-) => void;
+) => unknown;
 
 /** A stone keeps this distance to the edge of its element, so that neighbours do not touch. */
 const inside = (width: number, height: number, by = 1): Box => [by, by, width - by, height - by];
@@ -238,6 +244,12 @@ const MAKERS: { [K in PartName]: Maker<K> } = {
     sheet.join(emptyPillar(index, seed), { scale, x, y: ground }),
   feather: (sheet, { x, y, long, turn }) => drawFeather(sheet, x, y, long, turn),
   eagle: (sheet, options) => drawEagle(sheet, options),
+  living: (sheet, { frame, size }) => {
+    const pose = poseOf(frame);
+    return "flies" in pose
+      ? drawEagle(sheet, { x: 0, y: 0, size: SPAN * size, ...pose.flies })
+      : drawPerched(sheet, { x: 0, y: FEET * size, size, ...pose.sits });
+  },
   plan: (sheet, { shape, walls, ...style }) => drawPlan(sheet, shape, walls, style),
   wall: (sheet, { shape, wall, stone }) => drawWall(sheet, shape, wall, { stone, lead: BLUE }),
   passage: (sheet, { scale, thin, x, y }, { width, height }) =>
@@ -300,8 +312,9 @@ const MAKERS: { [K in PartName]: Maker<K> } = {
 export function make<K extends PartName>(job: Job<K>): Made {
   const { part, options, width, height, seed } = job;
   const sheet = new Sheet(seed);
-  (MAKERS[part] as Maker<K>)(sheet, options, { width, height, seed });
+  const drawn = (MAKERS[part] as Maker<K>)(sheet, options, { width, height, seed });
   const made: Made = { strokes: sheet.pack() };
+  if (part === "living") made.cover = (drawn as number[][]).map((shape) => Float32Array.from(shape));
   if (part === "scene") made.marks = marksOf(options as Parts["scene"]);
   if (part === "letters") {
     const { rows } = options as Lettering;
@@ -322,6 +335,5 @@ function marksOf(scene: Parts["scene"]): Float32Array {
 }
 
 /** The buffers of a result, to hand them over between threads without a copy. */
-export const buffersOf = ({ strokes, marks }: Made): ArrayBuffer[] =>
-  [strokes.points, strokes.first.buffer, strokes.starts.buffer, strokes.reach.buffer, strokes.boxes.buffer]
-    .concat(marks ? [marks.buffer] : []) as ArrayBuffer[];
+export const buffersOf = ({ strokes, marks, cover = [] }: Made): ArrayBuffer[] =>
+  [strokes.points, ...[strokes.first, strokes.starts, strokes.reach, strokes.boxes, ...(marks ? [marks] : []), ...cover].map(({ buffer }) => buffer)] as ArrayBuffer[];

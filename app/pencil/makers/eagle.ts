@@ -43,6 +43,12 @@ export interface EaglePose {
   lift?: number;
   bend?: number;
   fold?: number;
+  /** How far the whole bird is turned on the paper: above 0 its beak points up. */
+  tilt?: number;
+  /** How far its legs reach out for something to stand on, from 0 to 1. */
+  legs?: number;
+  /** How wide the tail is spread. */
+  fan?: number;
 }
 
 /** The angles of the wings at a moment of a beat, 0 to 1. */
@@ -78,9 +84,10 @@ function inside(points: readonly number[], x: number, y: number): boolean {
   return odd;
 }
 
-export function drawEagle(sheet: Sheet, pose: EaglePose): void {
+/** Draws it. Gives the outlines that hide what lies behind it. */
+export function drawEagle(sheet: Sheet, pose: EaglePose): number[][] {
   const { x, y, size: k, yaw = 28, pitch = 16, bank = 0, head = 1 } = pose;
-  const { lift = 20, bend = -6, fold = 8 } = pose;
+  const { lift = 20, bend = -6, fold = 8, tilt = 0, legs = 0, fan = 1 } = pose;
   const random = sheet.random;
   const thick = clamp(k / 105, 0.62, 1.25);
   const [cy, sy, cp, sp, cb, sb] = [
@@ -91,12 +98,14 @@ export function drawEagle(sheet: Sheet, pose: EaglePose): void {
     Math.cos(bank * RAD),
     Math.sin(bank * RAD),
   ];
+  const [ct, st] = [Math.cos(tilt * RAD), Math.sin(tilt * RAD)];
   const see = ([px, py, pz]: Vec): [number, number] => {
     const v = py * cb - pz * sb;
     const w = py * sb + pz * cb;
     const across = px * cy + v * sy;
     const away = -px * sy + v * cy;
-    return [x + head * across * k, y - (w * cp - away * sp) * k];
+    const high = w * cp - away * sp;
+    return [x + head * (across * ct - high * st) * k, y - (across * st + high * ct) * k];
   };
   const path = (points: readonly Vec[]) => points.flatMap(see);
 
@@ -209,7 +218,9 @@ export function drawEagle(sheet: Sheet, pose: EaglePose): void {
 
   const front: 1 | -1 = Math.sin(yaw * RAD) < 0 ? 1 : -1;
   const done: number[][] = [];
-  for (const part of [wing(front), bodyOf(see, k, random), tailOf(path, random), wing(front === 1 ? -1 : 1)]) {
+  const parts = [wing(front), bodyOf(see, k, random), tailOf(path, random, fan), wing(front === 1 ? -1 : 1)];
+  if (legs > 0) parts.splice(1, 0, legsOf(path, legs));
+  for (const part of parts) {
     const layer = new Sheet(1);
     layer.random.next();
     for (const { path: line, width, press } of part.strokes) {
@@ -229,6 +240,27 @@ export function drawEagle(sheet: Sheet, pose: EaglePose): void {
     sheet.join(layer);
     done.push(...part.shapes);
   }
+  return done;
+}
+
+/** Two legs with open claws. */
+function legsOf(path: (points: readonly Vec[]) => number[], out: number): Part {
+  const strokes: Stroke[] = [];
+  for (const side of [-1, 1]) {
+    const hip: Vec = [0.02, side * 0.05, -0.1];
+    const foot = add(hip, [0.1 + 0.1 * out, side * 0.02, -0.12 - 0.1 * out]);
+    for (const off of [-0.014, 0.014]) {
+      strokes.push({ path: path([add(hip, [off * 1.8, 0, 0]), add(foot, [off, 0, 0])]), width: 1.5, press: 0.86 });
+    }
+    for (const [dx, dy] of [
+      [0.07, 0.03],
+      [0.075, -0.03],
+      [-0.035, 0],
+    ]) {
+      strokes.push({ path: path([foot, add(foot, [dx * 0.7, dy, -0.012]), add(foot, [dx, dy * 1.2, -0.05])]), width: 1.7, press: 0.92 });
+    }
+  }
+  return { strokes, shapes: [] };
 }
 
 /** The body with its head and beak. */
@@ -332,11 +364,11 @@ function bodyOf(
   return { strokes, shapes: [shape] };
 }
 
-function tailOf(path: (points: readonly Vec[]) => number[], random: Sheet["random"]): Part {
+function tailOf(path: (points: readonly Vec[]) => number[], random: Sheet["random"], fan: number): Part {
   const strokes: Stroke[] = [];
   const shapes: number[][] = [];
   for (let i = 0; i < 6; i++) {
-    const a = (-20 + 8 * i) * RAD;
+    const a = (-20 + 8 * i) * fan * RAD;
     const d: Vec = [-Math.cos(a), Math.sin(a), -0.06];
     const m: Vec = [Math.sin(a), Math.cos(a), 0];
     const long = 0.245 - 0.012 * Math.abs(i - 2.5);

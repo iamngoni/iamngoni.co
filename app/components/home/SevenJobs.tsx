@@ -42,7 +42,7 @@ export function SevenJobs({ today }: { today: string }) {
     >
       <div className="lg:col-start-2 lg:row-start-1 lg:pt-[calc(33*var(--u))]">
         <Title id="jobs" big={64} small={45} lasts={0.7}>
-          {[{ text: "Seven jobs" }, { text: "since 2020", from: 0.35 }]}
+          {[{ text: "Seven jobs", perch: [0, 0.52] }, { text: "since 2020", from: 0.35 }]}
         </Title>
         <p className="mt-[18px] lg:mt-[calc(24*var(--u))]">
           Every wall is one job, and time runs once around the plan. The two I still do stand side by side,

@@ -269,6 +269,7 @@ const EXAMPLES: { [K in keyof Parts]: Parts[K] } = {
   perched: { index: 4, x: 100, ground: 380 },
   pillar: { index: 6, x: 100, ground: 380 },
   feather: { x: 50, y: 50, long: 80, turn: 1 },
+  living: { frame: "glide0", size: 84 },
   eagle: { x: 200, y: 200, size: 120 },
   plan: { shape: plan, walls: [wall, { from: 20, to: 76, ring: 1 }], years: [4, 16, 28] },
   wall: { shape: plan, wall },

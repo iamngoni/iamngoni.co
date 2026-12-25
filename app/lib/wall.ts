@@ -81,6 +81,15 @@ export function dayInWords(count: number, here: number): string {
   return `${amount(count)} contribution${count > 1 ? "s" : ""}, ${amount(here)} stone${here === 1 ? "" : "s"}${here < count ? " here" : ""}`;
 }
 
+/** One of the newest stones, a little below the top of the wall's open end. Without a stone there is none. */
+export function newestOf(marks: ArrayLike<number>, stones: number, newest = 60): readonly [number, number] | undefined {
+  const last = Math.min(stones, marks.length / 2);
+  const found: (readonly [number, number])[] = [];
+  for (let i = Math.max(0, last - newest); i < last; i++) found.push([marks[2 * i], marks[2 * i + 1]]);
+  found.sort((a, b) => a[1] - b[1]);
+  return found[Math.floor(0.22 * found.length)];
+}
+
 /** The stone next to a point, or -1 when none is nearer than `reach`. `marks` has x and y of each. */
 export function nearest(marks: ArrayLike<number>, x: number, y: number, reach: number): number {
   let best = -1;
