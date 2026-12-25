@@ -7,7 +7,7 @@
 //
 /** The menu of a phone: the four pages are the stones of a small wall, and the open one is blue. */
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { Art, Drawing } from "~/components/pencil/Drawing";
 import { useStone } from "~/components/pencil/Stone";
 import { elsewhere, mail, pages } from "~/lib/site";
@@ -20,10 +20,11 @@ const TONES = [0.32, 0.5, 0.24, 0.44];
 
 export function Menu() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
-  const show = () => {
+  const [open, setOpen] = useState<"by key" | "by hand">();
+  const show = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {
+    const byKey = currentTarget.matches(":focus-visible");
     dialog.current?.showModal();
-    setOpen(true);
+    setOpen(byKey ? "by key" : "by hand");
   };
   const hide = () => dialog.current?.close();
 
@@ -33,29 +34,30 @@ export function Menu() {
         type="button"
         className="link reach ring-focus mt-2 text-[17px]"
         aria-haspopup="dialog"
-        aria-expanded={open}
+        aria-expanded={Boolean(open)}
         onClick={show}
       >
         Menu
       </button>
       <dialog
         ref={dialog}
-        onClose={() => setOpen(false)}
+        onClose={() => setOpen(undefined)}
         aria-label="Menu"
-        className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-paper text-ink"
+        className="m-0 h-[100dvh] max-h-none w-full max-w-none overflow-y-auto bg-paper text-ink outline-none"
       >
-        {open && <Opened hide={hide} />}
+        {open && <Opened hide={hide} byKey={open === "by key"} />}
       </dialog>
     </div>
   );
 }
 
-function Opened({ hide }: { hide: () => void }) {
+/** Only somebody with a keyboard has to see where it is. */
+function Opened({ hide, byKey }: { hide: () => void; byKey: boolean }) {
   return (
-    <Drawing as="div" className="min-h-full px-edge pb-10 pt-[18px]">
+    <Drawing as="div" className="min-h-full overflow-hidden px-edge pb-10 pt-[18px]">
       <div className="flex items-start justify-between" onClick={hide}>
         <Name />
-        <button type="button" className="link reach ring-focus mt-2 text-[17px]" autoFocus>
+        <button type="button" className="link reach ring-focus mt-2 text-[17px]" autoFocus={byKey}>
           Close
         </button>
       </div>
