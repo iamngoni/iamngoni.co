@@ -53,7 +53,7 @@ const Perched = ({ text, letter, up }: { text: string; letter: number; up: numbe
     {text.slice(0, letter - 1)}
     <span className="relative">
       {text.slice(letter - 1, letter)}
-      <Perch className="left-1/2" style={{ top: `${ASCENT - up}em` }} />
+      <Perch faces="left" className="left-[60%]" style={{ top: `${ASCENT - up}em` }} />
     </span>
     {text.slice(letter)}
   </>

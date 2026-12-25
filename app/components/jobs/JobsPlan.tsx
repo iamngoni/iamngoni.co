@@ -87,7 +87,7 @@ export function JobsPlan(props: PlanProps) {
     let gone = false;
     const plan = { shape: shapeIn(width, months), walls, style: styleOf(at, boxOf), seed: 1 };
     void import("~/pencil/rising").then(({ Rising }) => {
-      if (!gone) rising = new Rising(at, on, plan, lie);
+      if (!gone && !on.hasAttribute("data-gone")) rising = new Rising(at, on, plan, lie);
     }, lie);
     // With another width everything stands somewhere else: then it is only the plan
     const watch = new ResizeObserver(() => {
@@ -129,6 +129,8 @@ export function JobsPlan(props: PlanProps) {
         onPoint(wall);
       }}
       onPointerLeave={() => onPoint(undefined)}
+      // Whoever comes with the keyboard does not scroll: for them the walls are the plan at once
+      onFocus={() => setFlat(true)}
       onClick={(event) => {
         const wall = under(event);
         if (wall !== undefined) onPress(wall, touched.current);
@@ -182,7 +184,8 @@ export function JobsPlan(props: PlanProps) {
       >
         Today
       </span>
-      {flat && <Perch className="-ml-3 lg:-ml-6" style={share([tower.x, tower.y])} />}
+      {/* Always there, so that the places after it keep their numbers, see app/bird */}
+      <Perch className={flat ? "-ml-3 lg:-ml-6" : "hidden"} style={share([tower.x, tower.y])} />
       {children}
     </div>
   );

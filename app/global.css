@@ -188,6 +188,10 @@
 }
 .plan[data-rising]:not(:focus-within) > :not(canvas, [role="img"]) {
   opacity: 0;
+  pointer-events: none;
+}
+.plan[data-rising]:focus-within > canvas {
+  opacity: 0;
 }
 
 /* ---- What can be pressed */

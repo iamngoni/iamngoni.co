@@ -118,7 +118,8 @@ export function YearWall({
           onPoint={point}
         />
       )}
-      {last && <Perch kind="best" style={{ left: last[0], top: last[1] - 4 }} />}
+      {/* Always there, so that the places after it keep their numbers, see app/bird */}
+      {perch && <Perch kind="best" className={last ? "" : "hidden"} style={last && { left: last[0], top: last[1] - 4 }} />}
       {children}
     </div>
   );

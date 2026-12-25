@@ -38,7 +38,7 @@ export function Words({ posts, poems }: WordsProps) {
           </li>
         ))}
       </Side>
-      <Passage className="mx-auto mb-[68px] mt-8 h-[calc(560*var(--p))] w-[calc(360*var(--p))] lg:my-0 lg:mt-[calc(20*var(--u))] lg:h-[calc(660*var(--u))] lg:w-full" />
+      <Passage className="mx-auto mb-[68px] mt-14 h-[calc(560*var(--p))] w-[calc(360*var(--p))] lg:my-0 lg:mt-[calc(20*var(--u))] lg:h-[calc(660*var(--u))] lg:w-full" />
       <Side
         id="verses"
         lines={["Verses from", "the quiet hours"]}

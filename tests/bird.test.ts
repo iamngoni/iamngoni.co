@@ -20,7 +20,8 @@ import "./pinned";
 
 const number = (min: number, max: number) => fc.double({ min, max, noNaN: true });
 const going: fc.Arbitrary<Going> = fc.record({ x: number(0, 2000), y: number(0, 14_000), vx: number(-900, 900), vy: number(-900, 900) });
-const place: fc.Arbitrary<Place> = fc.record({ x: number(0, 2000), y: number(0, 14_000), kind: fc.constantFrom("", "low", "best") });
+const faces = fc.constantFrom(undefined, 1 as const, -1 as const);
+const place: fc.Arbitrary<Place> = fc.record({ x: number(0, 2000), y: number(0, 14_000), kind: fc.constantFrom("", "low", "best"), faces });
 const near = (a: number, b: number, by: number) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
 
 test("a way begins and ends where it should, with the speed it should have, and never jumps", () => {
@@ -42,7 +43,7 @@ test("a way begins and ends where it should, with the speed it should have, and 
   );
 });
 
-test("it lands on its place slowly, and takes no more than a few seconds", () => {
+test("it lands on its place slowly and the right way round, and takes no more than a few seconds", () => {
   fc.assert(
     fc.property(going, place, number(-6000, 6000), (from, to, hurry) => {
       const way = wayTo(from, to, hurry);
@@ -50,6 +51,7 @@ test("it lands on its place slowly, and takes no more than a few seconds", () =>
       near(end.x, to.x, 0.01);
       near(end.y, to.y, 0.01);
       assert.ok(Math.hypot(end.vx, end.vy) < 120);
+      if (to.faces) assert.equal(Math.sign(end.vx), to.faces);
       assert.ok(way.lasts >= 0.5 && way.lasts < 7);
     }),
   );
@@ -84,25 +86,27 @@ test("without a place it flies inside the window, and it finds the nearest one o
   assert.equal(nearestTo([null], { x: 0, y: 0 }), -1);
 });
 
-test("there is a drawing for every moment of a flight, and it always turns round through its turn", () => {
+test("there is a drawing for every moment of a flight, it always turns round through its turn, and looks where it should when it sits", () => {
   const known = new Set<string>(FRAMES);
   fc.assert(
-    fc.property(fc.array(going, { minLength: 1, maxLength: 6 }), fc.constantFrom(1, -1), (stops, head) => {
+    fc.property(fc.array(going, { minLength: 2, maxLength: 6 }), fc.constantFrom(1 as const, -1 as const), faces, (stops, head, looks) => {
       const wings = new Wings();
-      wings.start(head as 1 | -1);
+      wings.start(head);
       let since = 0;
       let before = wings.head;
       for (let i = 1; i < stops.length; i++) {
-        const way = wayTo(stops[i - 1], stops[i]);
+        const lands = i === stops.length - 1;
+        const way = wayTo(stops[i - 1], { ...stops[i], faces: lands ? looks : undefined });
         for (let time = 0; time < way.lasts; time += 1 / 60) {
           since += 1 / 60;
-          wings.go(1 / 60, { ...way.at(time), since, left: way.lasts - time, lands: i === stops.length - 1 });
+          wings.go(1 / 60, { ...way.at(time), since, left: way.lasts - time, lands, faces: looks });
           assert.ok(known.has(wings.frame), wings.frame);
           assert.ok(Math.abs(wings.tilt) <= 45 && Math.abs(wings.lift) <= 1);
           if (wings.head !== before) assert.match(wings.frame, /^turn/);
           before = wings.head;
         }
       }
+      if (looks) assert.equal(wings.head, looks);
     }),
   );
 });

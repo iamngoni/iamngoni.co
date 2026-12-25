@@ -7,11 +7,19 @@
 //
 /**
  * A place where the bird can sit: exactly where its feet go. It takes no room and nobody sees it. The
- * bird prefers some kinds to others, see app/bird/way.ts.
+ * bird prefers some kinds to others, see app/bird/way.ts. `faces` is for places with words on one side:
+ * there it looks at the words, and its tail hangs down on the other side.
  */
 import type { CSSProperties } from "react";
 import type { Place } from "~/bird/way";
 
-export const Perch = ({ kind = "", className = "", style }: { kind?: Place["kind"]; className?: string; style?: CSSProperties }) => (
-  <i aria-hidden="true" data-perch={kind} className={`pointer-events-none absolute ${className}`} style={style} />
+interface PerchProps {
+  kind?: Place["kind"];
+  faces?: "left" | "right";
+  className?: string;
+  style?: CSSProperties;
+}
+
+export const Perch = ({ kind = "", faces, className = "", style }: PerchProps) => (
+  <i aria-hidden="true" data-perch={kind} data-faces={faces} className={`pointer-events-none absolute ${className}`} style={style} />
 );

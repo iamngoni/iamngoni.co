@@ -12,6 +12,9 @@ import type { Going } from "./way";
 
 /** The seconds before it lands in which it spreads its wings against the air. */
 const FLARE = 0.4;
+/** What it shows meanwhile, each until so many seconds are left: straight on, or when it turns round for its place. */
+const LANDS = [[0.26, "flare0"], [0.12, "flare1"], [0, "flare2"]] as const;
+const SWINGS = [[0.31, "flare0"], [0.23, "turn1"], [0.15, "turn2"], [0.08, "turn1"], [0, "flare2"]] as const;
 /** One drawing while it turns round, and while it glides. */
 const TURNING = 0.075;
 const GLIDING = 0.15;
@@ -22,6 +25,8 @@ export interface Moment extends Going {
   since: number;
   left: number;
   lands: boolean;
+  /** Where it has to look when it sits, if that matters. */
+  faces?: 1 | -1;
 }
 
 export class Wings {
@@ -38,6 +43,8 @@ export class Wings {
   private glides = 0;
   /** The steps of a turn that are still to come. */
   private turn = 0;
+  /** It turns round while it lands. */
+  private swings = false;
 
   /** It leaves its place: its wings are up, and it beats them a few times. */
   start(head: 1 | -1): void {
@@ -45,11 +52,12 @@ export class Wings {
     this.beat = 0;
     this.beats = 1.1;
     this.turn = 0;
+    this.swings = false;
     this.tilt = -18;
   }
 
   /** Goes on by `passed` seconds. */
-  go(passed: number, { vx, vy, since, left, lands }: Moment): void {
+  go(passed: number, { vx, vy, since, left, lands, faces }: Moment): void {
     const flaring = lands && left < FLARE && since > 0.25;
     const wanted = flaring ? 0 : clamp(Math.atan2(vy, Math.abs(vx) + 90) * DEGREES * 0.8, -34, 44);
     this.tilt += (wanted - this.tilt) * Math.min(1, passed * (flaring ? 14 : 7));
@@ -57,9 +65,15 @@ export class Wings {
 
     if (flaring) {
       this.turn = 0;
-      this.frame = left > 0.26 ? "flare0" : left > 0.12 ? "flare1" : "flare2";
+      if (faces && faces !== this.head) {
+        this.swings = true;
+        // Seen from the front it has no side: then nobody notices that the drawing is turned
+        if (left <= 0.15) this.head = faces;
+      }
+      this.frame = (this.swings ? SWINGS : LANDS).find(([until]) => left > until)?.[1] ?? "flare2";
       return;
     }
+    this.swings = false;
     // It turns round by flying towards us for a moment
     if (!this.turn && Math.abs(vx) > 45 && Math.sign(vx) !== this.head) this.turn = 5 * TURNING;
     if (this.turn > 0) {

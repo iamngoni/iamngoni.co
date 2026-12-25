@@ -19,6 +19,8 @@ export interface Point {
  */
 export interface Place extends Point {
   kind?: "" | "low" | "best";
+  /** Where it has to look when it sits there: 1 to the right, -1 to the left. Its tail is on the other side. */
+  faces?: 1 | -1;
 }
 
 /** A place, and how fast it is passed, in pixels a second. */
@@ -66,11 +68,11 @@ const FAST = 2600;
  * The way to a place where it lands. It comes in from the side, a little from below, and gets slow. The page
  * may be scrolled meanwhile (`hurry`, in pixels a second), then the bird is faster as well.
  */
-export function wayTo(from: Going, place: Point, hurry = 0): Way {
-  const far = Math.hypot(place.x - from.x, place.y - from.y);
+export function wayTo(from: Going, { x, y, faces }: Place, hurry = 0): Way {
+  const far = Math.hypot(x - from.x, y - from.y);
   const speed = clamp(SLOW + 0.5 * far + 0.8 * Math.abs(hurry), SLOW, FAST);
-  const side = Math.abs(place.x - from.x) > 24 ? Math.sign(place.x - from.x) : Math.sign(from.vx) || 1;
-  return new Way(from, { ...place, vx: side * 90, vy: -70 }, Math.max(0.5, far / speed));
+  const side = faces ?? (Math.abs(x - from.x) > 24 ? Math.sign(x - from.x) : Math.sign(from.vx) || 1);
+  return new Way(from, { x, y, vx: side * 90, vy: -70 }, Math.max(0.5, far / speed));
 }
 
 /** What of the page can be seen. */

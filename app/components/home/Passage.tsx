@@ -56,7 +56,7 @@ export function Passage({ className }: { className: string }) {
           className="wash pointer-events-none absolute inset-0 h-full w-full"
         />
       )}
-      <Perch className="left-[10%] top-[4%]" />
+      <Perch className="left-[10%] top-[5%]" />
       <Perch className="left-[52%] top-[96%]" />
     </Art>
   );

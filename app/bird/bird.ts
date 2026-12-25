@@ -46,6 +46,8 @@ interface Flying {
   time: number;
   since: number;
   then: number;
+  /** Where it has to look when it is there. */
+  faces?: Place["faces"];
 }
 
 export class Bird {
@@ -123,7 +125,14 @@ export class Bird {
     const from = this.room.getBoundingClientRect();
     return [...document.querySelectorAll<HTMLElement>(PLACES)].map((mark) => {
       const [box] = mark.getClientRects();
-      return box ? { x: box.left - from.left, y: box.top - from.top, kind: mark.dataset.perch as Place["kind"] } : null;
+      if (!box) return null;
+      const { perch, faces } = mark.dataset;
+      return {
+        x: box.left - from.left,
+        y: box.top - from.top,
+        kind: perch as Place["kind"],
+        faces: faces ? (faces === "left" ? -1 : 1) : undefined,
+      };
     });
   }
 
@@ -136,8 +145,8 @@ export class Bird {
   }
 
   /** On its feet at a place, its middle is a little higher. */
-  private above({ x, y }: Point): Point {
-    return { x, y: y - FEET * this.size };
+  private above({ x, y, faces }: Place): Place {
+    return { x, y: y - FEET * this.size, faces };
   }
 
   private appear(): void {
@@ -189,7 +198,7 @@ export class Bird {
     }
     if (this.doing && "sits" in this.doing) {
       const place = this.places()[this.doing.sits];
-      if (place) this.at = { ...this.above(place), vx: 0, vy: 0 };
+      if (place) this.rest(place);
       this.show();
       // Its place may be out of sight now
       if (!this.calm) this.wake();
@@ -259,7 +268,8 @@ export class Bird {
 
     const time = doing.time + passed;
     this.at = doing.way.at(time);
-    this.wings.go(passed, { ...this.at, since: doing.since + passed, left: doing.way.lasts - time, lands: doing.to >= 0 && doing.then < 0 });
+    const lands = doing.to >= 0 && doing.then < 0;
+    this.wings.go(passed, { ...this.at, since: doing.since + passed, left: doing.way.lasts - time, lands, faces: doing.faces });
     Object.assign(doing, { time, since: doing.since + passed });
 
     if (time >= doing.way.lasts) {
@@ -302,10 +312,10 @@ export class Bird {
     const place = places[to];
     const goal = place ? this.above(place) : inTheAir(this.view, this.wide, this.at.x);
     const way = wayTo(this.at, goal, this.speed);
-    this.doing = { way, to: place ? to : -1, time: 0, since, then };
+    this.doing = { way, to: place ? to : -1, time: 0, since, then, faces: place?.faces };
   }
 
-  private land(to: number, place: Point): void {
+  private land(to: number, place: Place): void {
     this.sit(to, place, [
       ["bow", 0.11],
       ["sit", 1.1],
@@ -316,8 +326,15 @@ export class Bird {
     if (share < KEEPS[0] || share > KEEPS[1]) (this.doing as Sitting).waits = true;
   }
 
-  private sit(to: number, place: Point, next: readonly (readonly [Frame, number])[]): void {
-    this.at = { ...this.above(place), vx: 0, vy: 0 };
+  /** It is on its place, and holds its tail where it belongs there. */
+  private rest(place: Place): void {
+    const { x, y, faces } = this.above(place);
+    this.at = { x, y, vx: 0, vy: 0 };
+    if (faces) this.wings.head = faces;
+  }
+
+  private sit(to: number, place: Place, next: readonly (readonly [Frame, number])[]): void {
+    this.rest(place);
     this.wings.tilt = this.wings.lift = 0;
     this.doing = { sits: to, pose: next.length ? "bow" : "sit", until: 0, next };
     this.show();
@@ -340,7 +357,7 @@ export class Bird {
         const side = dx > 0 ? -1 : 1;
         this.at = { ...this.at, vx: side * 230, vy: -210 };
         this.wings.start(side);
-        const goal = { x: clamp(this.at.x + side * 260, 100, this.wide - 100), y: this.at.y - 60 };
+        const goal = { x: clamp(this.at.x + side * 260, 100, this.wide - 100), y: Math.max(this.at.y - 60, 1.6 * this.size) };
         this.doing = { way: wayTo(this.at, goal), to: -1, time: 0, since: 0, then: doing.sits };
       }
       this.wake();
