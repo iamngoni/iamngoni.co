@@ -25,7 +25,7 @@ export interface Post extends PostCard {
   path: string;
   description: string;
   tags: string[];
-  image?: { src: string; width?: string; height?: string };
+  image?: { src: string; alt?: string; width?: string; height?: string };
 }
 
 const files = readFiles(
@@ -62,6 +62,8 @@ export function postCalled(slug: string): Post | undefined {
     path,
     description: shorten(introOf(file), 160),
     tags: (meta.tags ?? "").split(",").map((tag) => tag.trim()).filter(Boolean),
-    image: meta.image ? { src: meta.image, width: meta.imageWidth, height: meta.imageHeight } : undefined,
+    image: meta.image
+      ? { src: meta.image, alt: meta.imageAlt, width: meta.imageWidth, height: meta.imageHeight }
+      : undefined,
   };
 }

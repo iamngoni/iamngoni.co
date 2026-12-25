@@ -24,6 +24,7 @@ export const Route = createFileRoute("/code/")({
       title: "Code",
       description: `${projects.length} projects by Ngonidzashe Mangudya: apps, services, tools and libraries in Rust, Flutter, Swift and TypeScript, ${liveCount} of them live or in stores.`,
       path: "/code",
+      drawn: "A dry stone wall in pencil, with the next stone still in blue. Show me the code.",
     }),
   component: Code,
 });

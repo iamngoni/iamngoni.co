@@ -9,6 +9,7 @@
  * Where strokes come from. It asks the worker, and works them out on the page itself when there is no
  * worker: in old browsers, or when the site was updated and the worker's file is gone.
  */
+import { tooth } from "./lead";
 import type { Job, Made } from "./makers/index";
 import type { Answer, Question } from "./worker";
 
@@ -82,7 +83,6 @@ export class Studio {
         await pause();
         this.answer({ id, made: make(question.job) });
       } else {
-        const { tooth } = await import("./lead");
         this.answer({ id, paper: tooth(question.ratio) });
       }
     } catch (error) {

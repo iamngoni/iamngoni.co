@@ -13,7 +13,7 @@
 import { getEvent } from "@tanstack/react-start/server";
 import kept from "../../content/activity/contributions.json";
 import type { Year } from "./activity";
-import { yearFrom } from "./year";
+import { newerOf, yearFrom } from "./year";
 
 const SERVICE = "https://github-contributions-api.jogruber.de/v4/iamngoni?y=last";
 /** Only a name in the cache. Nothing answers at this address. */
@@ -49,5 +49,5 @@ export async function lastYear(): Promise<Year> {
     const later = fetchYear().catch(() => undefined);
     getEvent().context.waitUntil?.(later);
   }
-  return last && last.year.start > kept.start ? last.year : kept;
+  return newerOf(kept, last?.year);
 }

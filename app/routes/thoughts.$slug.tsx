@@ -30,6 +30,7 @@ export const Route = createFileRoute("/thoughts/$slug")({
       description,
       path: `/thoughts/${slug}`,
       image,
+      drawn: locked ? undefined : `${title}. Beside it a dry stone wall in front of the moon, drawn in pencil.`,
       article: { date },
       hidden: locked !== undefined,
     });

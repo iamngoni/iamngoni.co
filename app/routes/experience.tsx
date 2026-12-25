@@ -29,6 +29,7 @@ export const Route = createFileRoute("/experience")({
       description:
         "Seven jobs since 2020, from software for city councils in Zimbabwe to government identity platforms: what I built, with what, and for how long.",
       path: "/experience",
+      drawn: "The plan of the Great Enclosure in pencil, with a wall for each job. Seven jobs since 2020.",
     }),
   component: Experience,
 });

@@ -720,8 +720,7 @@
     "date": "2024",
     "type": "library",
     "description": "A beautiful dark color scheme for the Zed code editor. Easy on the eyes with carefully selected emerald accent colors.",
-    "github": "https://github.com/iamngoni/emerald-night-theme",
-    "image": "/images/theme-preview.png"
+    "github": "https://github.com/iamngoni/emerald-night-theme"
   },
   {
     "id": "vamboai",

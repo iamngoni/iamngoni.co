@@ -9,7 +9,7 @@
  * Turns the answer of the service that counts GitHub contributions into a year of 365 numbers.
  * Whatever does not look like that gives nothing, and the last good year stays in use.
  */
-import type { Year } from "./activity";
+import { sum, type Year } from "./activity";
 
 const DAYS = 365;
 
@@ -34,4 +34,10 @@ export function yearFrom(answer: unknown): Year | undefined {
   if (!Array.isArray(days) || days.length < DAYS || !days.every(isDay)) return undefined;
   const last = [...(days as Day[])].sort((a, b) => a.date.localeCompare(b.date)).slice(-DAYS);
   return { start: last[0].date, counts: last.map(({ count }) => count) };
+}
+
+/** Which of two years is the later one. A day that is not over yet still grows, so more of the same days is later. */
+export function newerOf(a: Year, b: Year | undefined): Year {
+  if (!b || b.start < a.start) return a;
+  return b.start > a.start || sum(b.counts) > sum(a.counts) ? b : a;
 }

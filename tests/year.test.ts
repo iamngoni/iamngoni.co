@@ -25,7 +25,7 @@ import {
   stonesOf,
   wallInWords,
 } from "../app/lib/wall";
-import { yearFrom } from "../app/lib/year";
+import { newerOf, yearFrom } from "../app/lib/year";
 import { fc } from "./pinned";
 
 const kept = (name: string) =>
@@ -153,6 +153,23 @@ test("a year is only taken when it is whole", async () => {
   assert.equal(yearFrom(whole(364)), undefined);
   assert.equal(yearFrom({ contributions: [...whole(365).contributions, { date: "today", count: 1 }] }), undefined);
   await fc.assert(fc.property(fc.jsonValue(), (answer) => assert.equal(yearFrom(answer), undefined)));
+});
+
+test("the later of two years is shown, also when only its last day has grown", async () => {
+  const year = fc.record({ start: day, counts });
+  await fc.assert(
+    fc.property(year, year, (a, b) => {
+      const later = newerOf(a, b);
+      assert.ok(later === a || later === b);
+      for (const one of [a, b]) {
+        assert.ok(one.start < later.start || (one.start === later.start && sum(one.counts) <= sum(later.counts)));
+      }
+      assert.equal(newerOf(a, undefined), a);
+      const grown = { ...a, counts: [...a.counts.slice(0, -1), a.counts.at(-1)! + 1] };
+      assert.equal(newerOf(a, grown), grown);
+      assert.equal(newerOf(grown, a), grown);
+    }),
+  );
 });
 
 test("the kept numbers are a whole year, and the wall has room for the first stones", () => {

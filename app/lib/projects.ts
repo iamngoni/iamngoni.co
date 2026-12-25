@@ -57,7 +57,6 @@ export interface Project {
   /** What a tool for the command line shows. */
   terminal?: string[];
   usage?: string;
-  image?: string;
   pullRequest?: { number: number; status: "merged" | "open" | "closed"; title: string };
 }
 

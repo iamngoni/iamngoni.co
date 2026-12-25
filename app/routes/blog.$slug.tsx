@@ -30,7 +30,14 @@ export const Route = createFileRoute("/blog/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) return missing("Post not found");
     const { slug, title, description, image, date, tags } = loaderData.post;
-    return seo({ title, description, path: `/blog/${slug}`, image, article: { date, tags } });
+    return seo({
+      title,
+      description,
+      path: `/blog/${slug}`,
+      image,
+      drawn: `${title}. Beside it a stone tower, drawn in pencil.`,
+      article: { date, tags },
+    });
   },
   component: Page,
 });

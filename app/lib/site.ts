@@ -10,7 +10,7 @@ export const siteUrl = "https://iamngoni.dev";
 export const siteName = "Ngonidzashe Mangudya";
 export const role = "Backend & Mobile Developer";
 export const defaultTitle = `${siteName} | ${role}`;
-export const defaultOgImage = `${siteUrl}/images/banner.png`;
+export const defaultOgImage = `${siteUrl}/share/home.png`;
 export const twitterCreator = "@iamngoni";
 
 export const pageTitle = (title: string) => `${title} | ${siteName}`;

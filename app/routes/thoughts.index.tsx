@@ -19,7 +19,13 @@ const ABOUT =
 
 export const Route = createFileRoute("/thoughts/")({
   loader: () => readPoems(),
-  head: () => seo({ title: "Intrusive Thoughts", description: ABOUT, path: "/thoughts" }),
+  head: () =>
+    seo({
+      title: "Intrusive Thoughts",
+      description: ABOUT,
+      path: "/thoughts",
+      drawn: "A dry stone wall in front of the moon, drawn in pencil. Verses from the quiet hours.",
+    }),
   component: Thoughts,
 });
 

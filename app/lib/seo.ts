@@ -6,7 +6,14 @@
 //  Copyright (c) 2026 Codecraft Solutions.
 //
 /** What search engines and shared links show about a page. Every route's `head` goes through here. */
-import { defaultOgImage, pageTitle, siteName, siteUrl, twitterCreator } from "./site";
+import { pageTitle, siteName, siteUrl, twitterCreator } from "./site";
+
+interface Picture {
+  src: string;
+  alt?: string;
+  width?: string;
+  height?: string;
+}
 
 interface Page {
   /** Without the name of the site. Left out, the page carries the site's own title. */
@@ -14,17 +21,27 @@ interface Page {
   whole?: string;
   description: string;
   path: string;
-  image?: { src: string; alt?: string; width?: string; height?: string };
+  /** Its own picture, for places that show one beside a link. */
+  image?: Picture;
+  /** What there is to see on the picture that scripts/draw-shares.ts made for it. */
+  drawn?: string;
   article?: { date: string; tags?: readonly string[] };
   /** Search engines leave it out. */
   hidden?: boolean;
 }
 
-export function seo({ title, whole, description, path, image, article, hidden }: Page) {
+/** A page without a picture has the one of the home page. */
+const HOME: Picture = {
+  src: "/share/home.png",
+  alt: "The conical tower and the great wall of Great Zimbabwe, drawn in pencil. Talk is cheap. Show me the code.",
+};
+
+export function seo({ title, whole, description, path, image, drawn, article, hidden }: Page) {
   const name = whole ?? pageTitle(title ?? "");
   const url = `${siteUrl}${path === "/" ? "" : path}`;
-  const picture = image ? new URL(image.src, siteUrl).toString() : defaultOgImage;
-  const [width, height] = image ? [image.width ?? "1200", image.height ?? "630"] : ["1200", "630"];
+  const { src, alt, width = "1200", height = "630" } =
+    image ?? (drawn ? { src: `/share${path}.png`, alt: drawn } : HOME);
+  const picture = new URL(src, siteUrl).toString();
 
   return {
     meta: [
@@ -45,10 +62,10 @@ export function seo({ title, whole, description, path, image, article, hidden }:
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: picture },
       { name: "twitter:creator", content: twitterCreator },
-      ...(image?.alt
+      ...(alt
         ? [
-            { property: "og:image:alt", content: image.alt },
-            { name: "twitter:image:alt", content: image.alt },
+            { property: "og:image:alt", content: alt },
+            { name: "twitter:image:alt", content: alt },
           ]
         : []),
       ...(article ? [{ property: "article:published_time", content: article.date }] : []),

@@ -10,6 +10,7 @@
     "test": "node --import ./scripts/typescript.mjs --test tests/*.test.ts",
     "activity": "node --import ./scripts/typescript.mjs scripts/refresh-activity.ts",
     "marks": "node --import ./scripts/typescript.mjs scripts/draw-marks.ts",
+    "shares": "node --import ./scripts/typescript.mjs scripts/draw-shares.ts",
     "start": "vinxi start",
     "deploy": "pnpm run build && npx wrangler --cwd dist/ pages deploy"
   },

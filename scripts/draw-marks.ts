@@ -13,12 +13,12 @@
  *   node --import ./scripts/typescript.mjs scripts/draw-marks.ts
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { deflateSync } from "node:zlib";
 import { rub, tooth } from "../app/pencil/lead";
 import { BLUE, GREY, type Lead } from "../app/pencil/leads";
 import { rim } from "../app/pencil/masonry";
 import { box } from "../app/pencil/shape";
 import { Sheet } from "../app/pencil/sheet";
+import { png, type Color } from "./png";
 
 /** Points for one unit: three for what has to be sharp, two for what only fills. */
 const SHARP = 3;
@@ -26,61 +26,16 @@ const SOFT = 2;
 const papers = new Map([SHARP, SOFT].map((ratio) => [ratio, tooth(ratio)]));
 const folder = new URL("../app/marks/", import.meta.url);
 
-const GRAPHITE = [38, 38, 42];
-const SKY = [58, 146, 220];
+const GRAPHITE = [38, 38, 42] as const;
+const SKY = [58, 146, 220] as const;
 /** For lines that say "press me": they need more contrast than a guide line. */
-const DEEP = [27, 107, 176];
-
-const table = new Uint32Array(256).map((_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c;
-});
-const crc = (bytes: Uint8Array) => {
-  let c = 0xffffffff;
-  for (const byte of bytes) c = table[(c ^ byte) & 255] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-};
-const chunk = (name: string, body: Uint8Array) => {
-  const out = Buffer.alloc(12 + body.length);
-  out.writeUInt32BE(body.length, 0);
-  out.write(name, 4, "latin1");
-  out.set(body, 8);
-  out.writeUInt32BE(crc(out.subarray(4, 8 + body.length)), 8 + body.length);
-  return out;
-};
-
-/** A PNG with one colour and at most 16 steps from clear to full. */
-function png(alpha: Uint8Array, width: number, height: number, color: readonly number[], few: boolean): Buffer {
-  const wide = Math.ceil(width / 2);
-  const rows = Buffer.alloc((wide + 1) * height);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const full = Math.round(alpha[y * width + x] / 17);
-      const step = few ? full & 14 : full;
-      rows[y * (wide + 1) + 1 + (x >> 1)] |= x & 1 ? step : step << 4;
-    }
-  }
-  const head = Buffer.alloc(13);
-  head.writeUInt32BE(width, 0);
-  head.writeUInt32BE(height, 4);
-  head.set([4, 3, 0, 0, 0], 8);
-  const steps = Array.from({ length: 16 }, (_, i) => i);
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", head),
-    chunk("PLTE", Buffer.from(steps.flatMap(() => [...color]))),
-    chunk("tRNS", Buffer.from(steps.map((i) => i * 17))),
-    chunk("IDAT", deflateSync(rows, { level: 9 })),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
-}
+const DEEP = [27, 107, 176] as const;
 
 interface Mark {
   name: string;
   width: number;
   height: number;
-  color: readonly number[];
+  color: readonly [number, number, number];
   /** Makes the lead a little stronger than a single stroke is. */
   force?: number;
   ratio?: number;
@@ -94,17 +49,20 @@ function save({ name, width, height, color, force = 1, soft = false, ratio = sof
   draw(sheet);
   const [w, h] = [Math.round(width * ratio), Math.round(height * ratio)];
   const picture = rub(sheet.pack(), { ratio, x: 0, y: 0 }, w, h, papers.get(ratio) as Uint8Array);
-  const alpha = new Uint8Array(w * h);
+  // One colour in 16 steps from clear to full. What only fills gets along with eight.
+  const steps = new Uint8Array(w * h);
   let sum = 0;
   let core = 0;
-  for (let i = 0; i < alpha.length; i++) {
-    alpha[i] = Math.min(255, picture[4 * i + 3] * force);
-    if (alpha[i] > 40) {
-      sum += alpha[i];
+  for (let i = 0; i < steps.length; i++) {
+    const solid = Math.min(255, picture[4 * i + 3] * force);
+    const step = Math.round(Math.floor(solid) / 17);
+    steps[i] = soft ? step & 14 : step;
+    if (solid > 40) {
+      sum += solid;
       core += 1;
     }
   }
-  const file = png(alpha, w, h, color, soft);
+  const file = png(steps, w, h, Array.from({ length: 16 }, (_, i): Color => [...color, i * 17]));
   writeFileSync(new URL(`${name}.png`, folder), file);
   console.log(name.padEnd(14), `${w}x${h}`, `${file.length} bytes`, `cover ${(sum / Math.max(1, core) / 255).toFixed(2)}`);
 }

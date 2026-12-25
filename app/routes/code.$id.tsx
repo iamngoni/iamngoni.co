@@ -12,7 +12,7 @@ import { BuiltWith, Highlights, LastYear } from "~/components/project/Details";
 import { NextProject, OtherApps } from "~/components/project/Onward";
 import { Footer } from "~/components/shell/Footer";
 import { plainText, shorten, typographic } from "~/lib/files";
-import { projectOf } from "~/lib/projects";
+import { nameOf, projectOf } from "~/lib/projects";
 import { missing, seo } from "~/lib/seo";
 
 export const Route = createFileRoute("/code/$id")({
@@ -26,6 +26,7 @@ export const Route = createFileRoute("/code/$id")({
       title: project.title,
       description: shorten(typographic(plainText(project.description)), 200),
       path: `/code/${project.id}`,
+      drawn: `The name ${nameOf(project)} on a stone in a dry stone wall, drawn in pencil.`,
     });
   },
   component: Page,

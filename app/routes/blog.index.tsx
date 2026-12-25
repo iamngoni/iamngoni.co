@@ -19,7 +19,13 @@ const ABOUT =
 
 export const Route = createFileRoute("/blog/")({
   loader: () => readPosts(),
-  head: () => seo({ title: "Writing", description: ABOUT, path: "/blog" }),
+  head: () =>
+    seo({
+      title: "Writing",
+      description: ABOUT,
+      path: "/blog",
+      drawn: "Stone towers in pencil, one for each post. Notes from the build log.",
+    }),
   component: Writing,
 });
 
