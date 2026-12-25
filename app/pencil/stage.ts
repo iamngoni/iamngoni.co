@@ -14,6 +14,7 @@
  */
 import { rub } from "./lead";
 import type { Job, PartName, Parts } from "./makers/index";
+import { builtAt } from "./measure";
 import { Pencil, type Ink } from "./renderer";
 import type { Box } from "./shape";
 import { Studio } from "./studio";
@@ -41,6 +42,11 @@ export interface PieceOf<K extends PartName> {
   lasts?: number;
   /** How far it may be drawn, from 0 to 1, for things that grow. */
   until?: number;
+  /**
+   * For what is built by scrolling: how far down the window its upper edge is when it begins and when it is
+   * finished, as shares of the window. What is built stays, and when the page rests it finishes by itself.
+   */
+  scroll?: readonly [number, number];
   layer?: "base" | "over";
   /** For the upper layer: a change is there at once and is not drawn by hand again. */
   still?: boolean;
@@ -70,6 +76,8 @@ const REST = 350;
 const AREA = 15_500_000;
 /** Everything is drawn, whatever the last strokes say about their time. */
 const END = 9;
+/** The seconds in which something catches up with a page that was scrolled far at once. */
+const CATCH_UP = 0.35;
 
 class Sketch {
   key = "";
@@ -470,13 +478,21 @@ class Stage {
     let busy = false;
     for (const sketch of drawing.sketches) {
       if (!sketch.ink) continue;
-      const { piece, until } = sketch;
+      const { piece } = sketch;
+      const y = top + sketch.y;
+      const past = y + sketch.height < 0;
+      const byScrolling = piece.scroll && !past && !quick && !(resting && y < high);
+      const until = byScrolling ? Math.min(sketch.until, builtAt(y / high, piece.scroll!)) : sketch.until;
       if (!sketch.begun) {
-        const y = top + sketch.y;
-        const past = y + sketch.height < 0;
         if (past || quick) {
           sketch.begun = true;
           sketch.reached = until;
+        } else if (piece.scroll) {
+          if (until <= 0) {
+            if (y < high) busy = true;
+            continue;
+          }
+          sketch.begun = true;
         } else if (y < edge) {
           sketch.seen ??= now;
           const start = Math.max(
@@ -494,10 +510,12 @@ class Stage {
         }
       }
       if (sketch.reached < until) {
-        const step = quick ? 1 : passed / (piece.lasts ?? 1);
+        const step = quick ? 1 : passed / (byScrolling ? CATCH_UP : (piece.lasts ?? 1));
         sketch.reached = Math.min(until, sketch.reached + step);
         if (sketch.reached < until) busy = true;
       }
+      // It goes on by itself as soon as the page rests, so somebody has to look whether it does
+      if (byScrolling && sketch.reached < sketch.until && y < high) busy = true;
       if (!this.draw(drawing, sketch, paper)) busy = true;
       if (sketch.reached >= 1 && !sketch.told) {
         sketch.told = true;

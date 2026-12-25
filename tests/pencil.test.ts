@@ -14,8 +14,9 @@ import { between, clamp, ease } from "../app/pencil/field";
 import { buffersOf, make, prepare, type Job, type Parts } from "../app/pencil/makers/index";
 import { makeClosing } from "../app/pencil/makers/closing";
 import { makeOpening } from "../app/pencil/makers/opening";
+import { laidAt, layRuin, type RuinPlan } from "../app/pencil/makers/ruin";
 import { monthAngle, planPoint, RINGS, wallAt, type PlanShape } from "../app/pencil/enclosure";
-import { doneAt, fitPoem, layPoem, lineDoneAt, radiusAt, risenAt } from "../app/pencil/measure";
+import { builtAt, doneAt, fitPoem, layPoem, lineDoneAt, radiusAt, risenAt } from "../app/pencil/measure";
 import { Random } from "../app/pencil/random";
 import { both, box, either, holds, outline, without } from "../app/pencil/shape";
 import { POINT_BYTES } from "../app/pencil/strokes";
@@ -113,6 +114,50 @@ test("a drawing that grows never shrinks", async () => {
   );
 });
 
+test("what is built by scrolling grows as the page goes on, from nothing to all of it", async () => {
+  await fc.assert(
+    fc.property(real(0.3, 1.2), real(0.05, 0.9), real(-1, 2), real(0, 1), (begins, less, down, further) => {
+      const range = [begins, begins - less] as const;
+      const now = builtAt(down, range);
+      assert.ok(now >= 0 && now <= 1);
+      assert.ok(builtAt(down - further, range) >= now);
+      assert.equal(builtAt(begins + further, range), 0);
+      assert.equal(builtAt(begins - less - further - 1e-9, range), 1);
+    }),
+  );
+});
+
+test("a ruin has no stone in the bands, none past its ends, and grows from its foot and its own side", async () => {
+  const plan = fc.record({
+    long: fc.integer({ min: 320, max: 1500 }),
+    course: fc.integer({ min: 9, max: 16 }),
+    high: fc.integer({ min: 20, max: 90 }),
+    short: fc.integer({ min: 0, max: 150 }),
+    way: fc.constantFrom(1 as const, -1 as const),
+    two: fc.boolean(),
+  });
+  await fc.assert(
+    fc.property(plan, fc.nat(999), real(0, 1), real(0, 1), ({ long, course, high, short, way, two }, seed, along, up) => {
+      const [low, foot] = [3 * course, 3 * course + high];
+      const bands = (two ? [[20, long * 0.4], [long * 0.5, long - 180]] : [[20, long - 180]])
+        .filter(([a, b]) => b - a > 20)
+        .map(([a, b]) => [a, low, b, foot] as const);
+      const ruin: RuinPlan = { paper: [0, long], from: -40, to: long - 10, fallen: [0, short], course, ground: foot + 5 * course, bands, way };
+      const stones = layRuin(new Random(seed), ruin);
+      assert.ok(stones.count > 0);
+      for (let i = 0; i < stones.count; i++) {
+        const [x, y] = stones.middle(i);
+        assert.ok(x > -40 - course && x < long + 3 * course && y > 0 && y < ruin.ground);
+        assert.ok(!bands.some(([a, top, b, end]) => x > a && x < b && y > top && y < end), `a stone at ${x}, ${y}`);
+      }
+      const [x, y] = [long * along, ruin.ground * up];
+      const when = laidAt(ruin, x, y);
+      assert.ok(when > 0 && when < 0.86);
+      assert.ok(laidAt(ruin, x + 5 * way, y) >= when && laidAt(ruin, x, y - 5) >= when);
+    }),
+  );
+});
+
 test("the plan finds the wall under a point again", async () => {
   const plan: PlanShape = { x: 300, y: 280, size: 250, months: 76 };
   await fc.assert(
@@ -193,6 +238,7 @@ const EXAMPLES: { [K in keyof Parts]: Parts[K] } = {
   closed: door,
   through: door,
   breach: { from: 0, to: 400, ground: 300, height: 220, gap: [130, 270], course: 16, fallen: 9, scale: 0.8 },
+  ruin: { paper: [0, 400], from: -20, to: 380, fallen: [0, 40], course: 11, ground: 130, bands: [[20, 30, 320, 70]], way: 1 },
   laptop: { screen: [40, 30, 360, 230] },
   handset: { screen: [40, 30, 200, 376] },
   app: { file: app, screen: [40, 30, 200, 376] },

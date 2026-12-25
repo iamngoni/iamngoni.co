@@ -232,6 +232,11 @@ a:hover > .opens,
   box-decoration-break: clone;
 }
 
+/* The same for a big name: its line is not that far below it */
+.opens.near {
+  padding-bottom: 0.13em;
+}
+
 /* A title whose whole card opens it, the drawing as well. The card is `relative`, the title is not. */
 .whole::before {
   content: "";
@@ -359,6 +364,19 @@ a:hover > .opens,
   font-size: inherit;
   caret-color: theme("colors.sky");
   outline: none;
+}
+
+/* A picture that comes over its drawing in the direction of the strokes. Without the pencil it is simply there. */
+.pencil .wash {
+  -webkit-mask: linear-gradient(118deg, #000 46%, transparent 54%) 100% 100% / 230% 230% no-repeat;
+  mask: linear-gradient(118deg, #000 46%, transparent 54%) 100% 100% / 230% 230% no-repeat;
+}
+.pencil .wash[data-on] {
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  transition:
+    -webkit-mask-position 1s cubic-bezier(0.3, 0.1, 0.3, 1),
+    mask-position 1s cubic-bezier(0.3, 0.1, 0.3, 1);
 }
 
 /* Lies over a drawing that can be pointed at. A finger that goes up or down still moves the page. */

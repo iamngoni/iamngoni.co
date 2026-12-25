@@ -7,7 +7,7 @@
     "date": "2026",
     "type": "desktop",
     "featured": true,
-    "status": "Live, v0.8",
+    "status": "Live, v0.11",
     "description": "A local-first Markdown notes app for macOS, Windows and Linux, built in Rust on GPUI. End-to-end encrypted sync runs through a Cloudflare Worker, and a local REST API and MCP endpoint let AI agents work with your notes.",
     "stack": [
       "Rust",
@@ -148,6 +148,7 @@
       "Host capacity guardrails and per-pool circuit breaking",
       "Fix agent that diagnoses failed jobs and opens a draft PR"
     ],
+    "releases": "https://github.com/iamngoni/gridops/releases",
     "github": "https://github.com/iamngoni/gridops"
   },
   {
@@ -198,9 +199,11 @@
   {
     "id": "pushlog",
     "title": "PushLog",
+    "say": "Turns a push-up goal into a plan for each day",
     "course": 8,
     "date": "2026",
     "type": "mobile",
+    "featured": true,
     "status": "App Store, Google Play",
     "description": "A push-up training app that turns a long-term goal into an adjustable 8, 12 or 16-week plan with fast daily logging and friend leaderboards. Flutter on the phone, a Rust Cloudflare Worker behind it, and watch apps on both platforms.",
     "stack": [
@@ -329,7 +332,7 @@
     "date": "2026",
     "type": "desktop",
     "featured": true,
-    "status": "Notarized, v0.9",
+    "status": "Notarized, v0.12",
     "description": "A native macOS app that exposes computer-use tools over MCP, so agents like Claude Code and Codex can see and control Mac apps. It works through Accessibility and ScreenCaptureKit without taking over your mouse.",
     "stack": [
       "Swift",
@@ -342,6 +345,8 @@
       "Animated agent cursor with point, annotate and guided-tour tools",
       "Human brakes: Esc pauses agents, countdown before risky actions"
     ],
+    "live": "https://mcu.iamngoni.dev",
+    "releases": "https://github.com/iamngoni/mac-computer-use/releases",
     "github": "https://github.com/iamngoni/mac-computer-use"
   },
   {

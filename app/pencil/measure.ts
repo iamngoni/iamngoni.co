@@ -13,6 +13,12 @@ import { clamp } from "./field";
 import { Random } from "./random";
 import type { Box } from "./shape";
 
+// ---- What is built by scrolling
+
+/** How much of a thing has been built when its upper edge is this far down the window, as a share of it. */
+export const builtAt = (down: number, [begins, ends]: readonly [number, number]) =>
+  clamp((begins - down) / (begins - ends));
+
 // ---- A year of a project as a band of chevrons
 
 /** How wide one week is before the band is made to fit its place. */

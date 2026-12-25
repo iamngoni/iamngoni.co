@@ -51,6 +51,7 @@ import {
 import { drawPlan, drawWall, type PlanStyle } from "./plan";
 import { drawPoemLine, drawPoemRest, drawPoemStones, drawPoemWall } from "./poem";
 import { drawPortrait, type PortraitFile } from "./portrait";
+import { drawRuin, type RuinPlan } from "./ruin";
 import { drawRest, drawTower } from "./tower";
 
 /** How a big drawing is made to fit: its size, how thick its lines get, and where it begins. */
@@ -103,10 +104,13 @@ export interface Parts {
   closed: Doorway & { scale?: number };
   through: Doorway & { scale?: number };
   breach: Breach & { scale?: number };
+  /** A piece of wall that something stands on. */
+  ruin: RuinPlan;
   laptop: { screen: Box };
-  handset: { screen: Box; tablet?: boolean };
-  /** What an app shows first, drawn onto its screen. */
-  app: { file: string; screen: Box; tablet?: boolean };
+  /** `bare` leaves the grass at its feet out. */
+  handset: { screen: Box; tablet?: boolean; bare?: boolean };
+  /** What an app shows first, drawn onto its screen. `corner` is how round that is, if it is no phone or tablet. */
+  app: { file: string; screen: Box; tablet?: boolean; corner?: number };
   window: { frame: Box };
 }
 
@@ -270,13 +274,14 @@ const MAKERS: { [K in PartName]: Maker<K> } = {
   breach: (sheet, { scale = 1, ...own }, { seed }) =>
     placed(sheet, seed, { scale, y: own.ground }, (big) => drawBreach(big, { ...own, ground: 0 })),
   laptop: (sheet, { screen }) => drawLaptop(sheet, screen),
-  handset: (sheet, { screen, tablet }) => drawHandset(sheet, screen, tablet),
-  app: (sheet, { file, screen: [x, y, x1], tablet }, { seed }) => {
+  ruin: (sheet, options) => drawRuin(sheet, options),
+  handset: (sheet, { screen, tablet, bare }) => drawHandset(sheet, screen, tablet, bare),
+  app: (sheet, { file, screen: [x, y, x1], tablet, corner }, { seed }) => {
     const picture = fileOf<PictureFile>(file);
     const wide = x1 - x;
     const scale = wide / (picture.width * picture.cell);
     placed(sheet, seed, { scale, thin: scale, x, y, shortest: 0 }, (own) =>
-      drawApp(own, picture, scale, cornerOf(wide, tablet)),
+      drawApp(own, picture, scale, corner ?? cornerOf(wide, tablet)),
     );
   },
   window: (sheet, { frame }) => drawWindow(sheet, frame),

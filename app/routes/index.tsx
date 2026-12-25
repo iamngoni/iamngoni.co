@@ -11,8 +11,8 @@ import { EightBirds } from "~/components/home/EightBirds";
 import { End } from "~/components/home/End";
 import { Hello } from "~/components/home/Hello";
 import { Opening } from "~/components/home/Opening";
+import { Products } from "~/components/home/Products";
 import { SevenJobs } from "~/components/home/SevenJobs";
-import { SixProjects } from "~/components/home/SixProjects";
 import { Words } from "~/components/home/Words";
 import { sum } from "~/lib/activity";
 import { readHome } from "~/lib/content";
@@ -36,8 +36,8 @@ function Home() {
     <>
       <main id="page">
         <Opening year={year} part={first} total={total} />
+        <Products />
         <Hello today={today} />
-        <SixProjects />
         <EightBirds />
         <SevenJobs today={today} />
         <Words posts={posts} poems={poems} />

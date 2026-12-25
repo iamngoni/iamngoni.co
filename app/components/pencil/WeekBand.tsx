@@ -13,7 +13,7 @@ import { useState, type CSSProperties } from "react";
 import { amount, monthsOnBand, sum, weekInWords, weeksOf, weekStart } from "~/lib/activity";
 import { weekFrom } from "~/lib/dates";
 import { toothHeight, WEEK } from "~/pencil/measure";
-import type { Place } from "~/pencil/stage";
+import type { Piece, Place } from "~/pencil/stage";
 import { Art } from "./Drawing";
 import { Pointing, type Pointed } from "./Pointing";
 
@@ -25,6 +25,8 @@ interface BandProps {
   style?: CSSProperties;
   from?: number;
   lasts?: number;
+  /** Where on the window it is drawn when it is drawn by scrolling. */
+  scroll?: Piece["scroll"];
   seed?: number;
   /** How much higher than usual the teeth are, on a wide screen and on a phone. */
   high?: readonly [number, number];
@@ -34,7 +36,7 @@ interface BandProps {
 }
 
 export function WeekBand(props: BandProps) {
-  const { project, name, className, style, from, lasts = 1.1, seed = 66, high = [1, 1], way, does } = props;
+  const { project, name, className, style, from, lasts = 1.1, scroll, seed = 66, high = [1, 1], way, does } = props;
   const [pointed, point] = useState<Pointed>();
   const weeks = weeksOf(project);
   if (!weeks) return null;
@@ -57,12 +59,12 @@ export function WeekBand(props: BandProps) {
   });
 
   return (
-    <div className={`relative ${className}`} style={style}>
+    <div data-band className={`relative ${className}`} style={style}>
       <Art
         className="absolute inset-0"
         label={`${name}: ${amount(sum(weeks))} commits in the last 52 weeks, at most ${amount(Math.max(...weeks))} in one.`}
         pieces={[
-          { part: "chevrons", options: band, from, lasts, seed },
+          { part: "chevrons", options: band, from, lasts, scroll, seed },
           pointed && {
             part: "week",
             layer: "over",

@@ -175,8 +175,8 @@ export const laptopEdge = (width: number) => {
   return { side: 104 * k, top: 39 * k, bottom: 44 * k };
 };
 
-/** A phone or a tablet around its screen, standing on the ground. */
-export function drawHandset(sheet: Sheet, screen: Box, tablet = false): void {
+/** A phone or a tablet around its screen, standing on the ground, in the grass unless it is `bare`. */
+export function drawHandset(sheet: Sheet, screen: Box, tablet = false, bare = false): void {
   const random = sheet.random;
   const [x0, y0, x1, y1] = screen;
   const h = y1 - y0;
@@ -224,6 +224,7 @@ export function drawHandset(sheet: Sheet, screen: Box, tablet = false): void {
       lasts: 0.02,
     });
   }
+  if (bare) return;
   meadow(sheet, x0 - 40 * k, x1 + 36 * k, tablet ? 14 : 9, ground + 4, { tall: [6, 17], press: 0.5, when: 0.5 });
 }
 

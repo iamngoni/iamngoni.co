@@ -12,6 +12,7 @@ import test from "node:test";
 import { birdOf, demos, megabytesOf, windowOf } from "../app/lib/demos";
 import { readFile } from "../app/lib/files";
 import { jobs } from "../app/lib/jobs";
+import { rowsOfProducts } from "../app/lib/products";
 import {
   aroundIt,
   filters,
@@ -111,6 +112,28 @@ test("a filter counts what it shows", () => {
     assert.equal(projects.filter((project) => inFilter(project, id)).length, count);
   }
   assert.ok(!isFilter("nothing"));
+});
+
+test("nine products come first, each with its picture, its drawing and its year", () => {
+  const products = rowsOfProducts.flat();
+  assert.deepEqual(
+    products.map(({ project }) => project.id),
+    ["dueo", "kanso", "zoba", "heimdall", "rerout", "mac-computer-use", "otis", "pushlog", "gridops"],
+  );
+  const there = (path: string) => readdirSync(new URL(`../${path}`, import.meta.url));
+  const [phones, laptops, sketches] = ["content/pictures/phones", "content/pictures", "app/pencil/products"].map(there);
+  for (const { project, phone, screens, weeks } of products) {
+    assert.ok(project.featured && project.say, project.id);
+    assert.ok(linksOf(project).length > 0, project.id);
+    assert.equal(weeks.length, 52);
+    for (const name of screens) {
+      assert.ok((phone ? phones : laptops).includes(`${name}.webp`), `${name} has no picture`);
+      assert.ok(sketches.includes(`${name}.json`), `${name} has no drawing`);
+    }
+  }
+  // Nothing is left over from a product that is no longer there
+  const names = products.flatMap(({ screens }) => screens);
+  assert.deepEqual(sketches.sort(), names.map((name) => `${name}.json`).sort());
 });
 
 test("eight apps have a bird each", () => {
