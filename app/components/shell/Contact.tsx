@@ -19,7 +19,7 @@ export function ContactLink({ label, href }: { label: string; href: string }) {
 export function Contact({ className = "" }: { className?: string }) {
   return (
     <address className={`flex flex-wrap gap-x-14 gap-y-[18px] px-edge not-italic ${className}`}>
-      <a href={`mailto:${mail}`} className="link reach ring-focus max-[359px]:text-[16.5px]">
+      <a href={`mailto:${mail}`} className="link reach ring-focus max-[359px]:text-[16.5px] max-[339px]:text-[15.5px]">
         {mail}
       </a>
       <ul className="flex flex-wrap gap-x-9 gap-y-4">

@@ -19,11 +19,14 @@ import {
   isFilter,
   linksOf,
   mixed,
+  NARROWEST,
   nextTo,
   periodsOf,
   projectOf,
   projects,
+  spareIn,
   stateOf,
+  widthInWall,
 } from "../app/lib/projects";
 import { missing, seo } from "../app/lib/seo";
 import { isModuleImportError, refreshAfterStaleAssetError } from "../app/lib/stale-assets";
@@ -66,6 +69,28 @@ test("a piece of the wall always has its project in it", () => {
     assert.equal(piece.length, 3);
     assert.ok(piece.flat().includes(project), project.id);
     assert.ok(piece.every((course) => course.length >= 1 && course.length <= 3));
+  }
+});
+
+test("a piece of the wall fits on the narrowest phone, and keeps its project", () => {
+  // Only the pages show one that have nothing else to show, see project/About.tsx
+  const pictured = (id: string) => existsSync(new URL(`content/pictures/${id}.webp`, root));
+  const shown = projects.filter(({ id, demo, terminal, usage }) => !(demo || terminal || usage || pictured(id)));
+  assert.ok(shown.length > 0);
+  for (const project of shown) {
+    for (const course of aroundIt(project)) {
+      const spare = spareIn(course, project);
+      assert.notEqual(spare, project);
+      const pair = course.filter((stone) => stone !== spare);
+      assert.equal(pair.length, Math.min(2, course.length));
+      // Two that lie next to each other, so no gap is left where the third one was
+      if (pair.length === 2) assert.equal(course.indexOf(pair[1]) - course.indexOf(pair[0]), 1);
+      const names = pair.map(({ title }) => title).join(" and ");
+      assert.ok(
+        widthInWall(pair, NARROWEST.beside) <= 1.04 * NARROWEST.room,
+        `${names} are too wide next to each other. Give one of them a "short" name.`,
+      );
+    }
   }
 });
 

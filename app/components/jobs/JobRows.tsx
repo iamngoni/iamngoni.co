@@ -28,13 +28,9 @@ export function JobRows({ picked, className = "" }: { picked: number; className?
   return (
     <ul className={`xl:hidden ${className}`}>
       {jobs.map((job, i) => (
-        <li key={job.id} className="flex items-baseline justify-between gap-4 py-[11px] leading-[1.42]">
-          <Link
-            to="/experience"
-            hash={job.id}
-            className={`reach ring-focus relative ${i === picked ? "here font-bold" : "opens font-semibold"}`}
-          >
-            {job.name}
+        <li key={job.id} className="flex items-baseline justify-between gap-3 py-[11px] leading-[1.42]">
+          <Link to="/experience" hash={job.id} className="reach ring-focus relative pb-[0.16em] [text-wrap:balance]">
+            <span className={i === picked ? "here font-bold" : "opens font-semibold"}>{job.name}</span>
           </Link>
           <span className="whitespace-nowrap text-[15px] text-soft">{shortPeriodOf(job)}</span>
         </li>

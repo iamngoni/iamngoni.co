@@ -18,7 +18,9 @@ import { YearWall } from "./YearWall";
 function fit({ width }: Place) {
   if (width >= 900) {
     const scale = width < 1440 ? width / 1440 : Math.max(1, width / 2000);
-    return { name: "opening" as const, scale, x: width / 2 - 720 * scale, y: 0 };
+    // The words do not get smaller with the page, so on the narrowest ones the scene moves aside a little
+    const aside = Math.max(0, 0.22 * (1060 - width));
+    return { name: "opening" as const, scale, x: width / 2 - 720 * scale + aside, y: 0 };
   }
   const scale = Math.min(0.9, width / 693);
   return { name: "opening" as const, scale, thin: 0.7, x: 0.585 * width - 1045.7 * scale, y: 0 };

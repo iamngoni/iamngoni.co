@@ -117,6 +117,7 @@ function ProjectStone({ project, gone, darker, order }: StoneProps) {
   );
   // Never less than 1, or a stone that is alone in its course would leave a hole beside it
   const grow = 1 + 2 * chance(n + 100);
+  // The narrowest wide screens (up to 989) get smaller words, so that the courses still fit
 
   return (
     <li
@@ -131,16 +132,20 @@ function ProjectStone({ project, gone, darker, order }: StoneProps) {
       <Link
         to="/code/$id"
         params={{ id }}
-        className={`ring-focus relative flex h-full flex-col justify-center px-3.5 leading-[1.3] outline-none lg:min-h-0 lg:whitespace-nowrap lg:px-[15px] ${
+        className={`ring-focus relative flex h-full flex-col justify-center px-3.5 leading-[1.3] outline-none lg:min-h-0 lg:whitespace-nowrap lg:px-[15px] lg:max-[989px]:px-[9px] ${
           featured ? "min-h-[82px] py-2 lg:py-0" : "whitespace-nowrap"
         } ${gone ? "text-faint" : ""}`}
       >
         <span
-          className={featured ? "text-[20px] font-bold" : "text-[16.5px] font-semibold lg:text-[17px]"}
+          className={
+            featured
+              ? "text-[20px] font-bold lg:max-[989px]:text-[19px]"
+              : "text-[16.5px] font-semibold lg:text-[17px] lg:max-[989px]:text-[16px]"
+          }
         >
           {nameOf(project)}
         </span>
-        <span className={`text-[15px] ${gone ? "" : "text-soft"}`}>{featured ? say : kindOf(project)}</span>
+        <span className={`text-[15px] lg:max-[989px]:text-[14px] ${gone ? "" : "text-soft"}`}>{featured ? say : kindOf(project)}</span>
       </Link>
     </li>
   );

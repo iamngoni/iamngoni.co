@@ -11,7 +11,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { useRef } from "react";
-import { aroundIt, kindOf, nameOf, projects, type Project } from "~/lib/projects";
+import { aroundIt, kindOf, nameOf, projects, spareIn, type Project } from "~/lib/projects";
 import type { Place } from "~/pencil/stage";
 import { Attach } from "../pencil/Drawing";
 import { usePointed, useStone } from "../pencil/Stone";
@@ -33,12 +33,12 @@ export function PlaceInWall({ project, className = "" }: { project: Project; cla
         {aroundIt(project).map((course, i) => (
           <li key={course[0].id}>
             <ul className="flex">
-              {course.map((stone, at) => (
+              {course.map((stone) => (
                 <Neighbour
                   key={stone.id}
                   project={stone}
                   own={stone === project}
-                  spare={at === (course[2] === project ? 0 : 2)}
+                  spare={stone === spareIn(course, project)}
                   from={0.8 - 0.2 * i}
                 />
               ))}
@@ -54,7 +54,7 @@ export function PlaceInWall({ project, className = "" }: { project: Project; cla
 interface NeighbourProps {
   project: Project;
   own: boolean;
-  /** A phone has only room for two. */
+  /** Phones and small laptops have only room for two. */
   spare: boolean;
   from: number;
 }
@@ -70,12 +70,12 @@ function Neighbour({ project, own, spare, from }: NeighbourProps) {
       <span className="text-[15px] text-soft">{kindOf(project)}</span>
     </>
   );
-  const box = "relative flex h-full flex-col justify-center whitespace-nowrap px-3.5 leading-[1.3] outline-none lg:px-4";
+  const box = "relative flex h-full flex-col justify-center whitespace-nowrap px-3.5 leading-[1.3] outline-none max-[339px]:px-2.5 lg:px-4";
   return (
     <li
       ref={ref}
       data-own={own || undefined}
-      className={`h-16 lg:h-[78px] ${spare ? "max-lg:hidden" : ""}`}
+      className={`h-16 lg:h-[78px] ${spare ? "max-[1239px]:hidden" : ""}`}
       style={{ flexGrow: 1 + ((n * 7) % 5) / 5 }}
       {...(own ? {} : pointing)}
     >

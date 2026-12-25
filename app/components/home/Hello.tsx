@@ -14,13 +14,13 @@ import { Portrait } from "./Portrait";
 
 const BUILT_WITH = ["Flutter", "Rust", "Python", "TypeScript", "React", "PostgreSQL", "Redis", "Docker"];
 /** How much of the free room each stone takes, and how dark it is. */
-const GROW = [1.2, 0.8, 1, 0.9, 0.8, 1.3, 1, 0.9];
+const GROW = [1.5, 1, 1.25, 1.125, 1, 1.625, 1.25, 1.125];
 const TONE = [0.32, 0.2, 0.44, 0.26, 0.5, 0.18, 0.36, 0.28];
 
 export function Hello({ today }: { today: string }) {
   return (
     <Drawing
-      className="px-edge pt-[30px] lg:min-h-[calc(860*var(--u))] lg:pt-[calc(54*var(--u))]"
+      className="px-edge pt-[30px] lg:min-h-[calc(860*var(--u))] lg:pb-14 lg:pt-[calc(54*var(--u))]"
       aria-labelledby="hello"
     >
       <Portrait />

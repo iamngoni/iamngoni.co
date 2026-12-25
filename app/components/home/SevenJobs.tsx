@@ -89,7 +89,7 @@ export function SevenJobs({ today }: { today: string }) {
           ))}
         </ul>
       </JobsPlan>
-      <JobRows picked={inside} className="mt-7 lg:col-span-2 lg:grid lg:grid-cols-2 lg:gap-x-10" />
+      <JobRows picked={inside} className="mt-7 lg:col-span-2 lg:grid lg:grid-cols-2 lg:gap-x-8" />
       <Link to="/experience" className="link reach ring-focus mt-7 lg:hidden">
         Read about all seven
       </Link>

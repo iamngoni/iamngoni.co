@@ -11,6 +11,7 @@
  * the number of the highest course, or one more for a new course.
  */
 import list from "../../content/projects.json";
+import { widthOf } from "./titles";
 
 export const KINDS = {
   desktop: { one: "Desktop", many: "Desktop" },
@@ -151,6 +152,29 @@ export function aroundIt(project: Project): Project[][] {
     const from = Math.min(Math.max(at - 1, 0), Math.max(0, course.length - 3));
     return course.slice(from, from + 3);
   });
+}
+
+/** Roughly how wide stones with these projects are side by side, in pixels, with `beside` around the words. */
+export const widthInWall = (stones: readonly Project[], beside: number) =>
+  stones.reduce(
+    (sum, stone) => sum + 2 * beside + Math.max(16 * widthOf(nameOf(stone)), 14 * widthOf(kindOf(stone))),
+    0,
+  );
+
+/** How much room two stones have on the narrowest phone, and what is beside their words there. */
+export const NARROWEST = { room: 280, beside: 10 };
+
+/**
+ * The stone that such a piece leaves out where a course has only room for two: the last one, or the first
+ * when the others would be too wide without it. It is never the project itself.
+ */
+export function spareIn(course: readonly Project[], project: Project): Project | undefined {
+  if (course.length < 3) return undefined;
+  const [first, middle, last] = course;
+  if (last === project) return first;
+  if (first === project) return last;
+  const pair = widthInWall([first, middle], NARROWEST.beside);
+  return pair > NARROWEST.room && widthInWall([middle, last], NARROWEST.beside) < pair ? first : last;
 }
 
 /** Under the name on a project's own page: what state it is in, or what it is and when it was made. */

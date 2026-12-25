@@ -21,13 +21,16 @@ export function End({ year, part }: { year: Year; part: Part }) {
       const scale = width < 1440 ? width / 1440 : Math.max(1, width / 2000);
       return { name: "closing" as const, laid, scale, x: width / 2 - 720 * scale, y: 0 };
     }
-    const scale = Math.min(1, (0.6 * width) / 402);
+    // It grows as long as the room for it does, see --p in global.css: the links stand right below
+    const scale = (0.6 * Math.min(width, 560)) / 402;
     return { name: "closing" as const, laid, scale, thin: 0.72, x: -470 * scale, y: 30 };
   };
   const eagle = ({ width }: Place) => {
-    if (width < 900) return null;
+    if (width < 720) return null;
+    const flying = { yaw: 31, pitch: 8, bank: 3, lift: 34, bend: -8, fold: 10 };
+    if (width < 900) return { x: width - 118, y: 84, size: 104, ...flying };
     const u = Math.min(1, width / 1440);
-    return { x: width / 2 + 388 * u, y: 172 * u, size: 134 * u, yaw: 31, pitch: 8, bank: 3, lift: 34, bend: -8, fold: 10 };
+    return { x: width / 2 + 388 * u, y: 172 * u, size: 134 * u, ...flying };
   };
   return (
     <Drawing as="footer" className="px-edge pb-[52px] pt-20 lg:pt-[calc(120*var(--u))]" aria-labelledby="end">

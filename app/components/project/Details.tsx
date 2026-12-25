@@ -60,10 +60,13 @@ export function BuiltWith({ stack }: { stack: readonly string[] }) {
 
 /** How much higher the weeks stand here than on the home page, on a wide screen and on a phone. */
 const HIGH = [2.5, 1.35] as const;
-/** As much room above the band as its highest week needs. The band itself is drawn smaller on a phone. */
+/**
+ * As much room above the band as its highest week needs. The band itself is drawn smaller on a phone, and
+ * where a wide page gets narrower its weeks shrink more slowly than everything else, see `sizeOf`.
+ */
 const roomFor = (weeks: readonly number[]) => {
   const highest = toothHeight(Math.max(...weeks));
-  return { "--wide": 18 + HIGH[0] * highest, "--phone": 67 + 0.62 * HIGH[1] * highest } as CSSProperties;
+  return { "--wide": HIGH[0] * highest, "--phone": 67 + 0.62 * HIGH[1] * highest } as CSSProperties;
 };
 
 export function LastYear({ project: { id, title, github } }: { project: Project }) {
@@ -85,7 +88,7 @@ export function LastYear({ project: { id, title, github } }: { project: Project 
         project={id}
         name={title}
         high={HIGH}
-        className="mt-3 h-[calc(var(--phone)*1px)] lg:h-[calc(var(--wide)*var(--u))]"
+        className="mt-3 h-[calc(var(--phone)*1px)] lg:h-[calc(18px+var(--wide)*(0.42px+0.58*var(--u)))]"
         style={roomFor(weeks)}
         lasts={1.8}
         way={commits}
