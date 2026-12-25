@@ -56,7 +56,7 @@ function Post({ post, before }: ReturnType<typeof Route.useLoaderData>) {
       <main id="page">
         <article className="pt-[69px] lg:pt-0">
           <ReadingPath post={post} reading={reading} />
-          <div className="px-edge lg:grid lg:grid-cols-[minmax(0,1fr)_208px] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_calc(408*var(--u))]">
+          <div className="px-edge lg:grid lg:grid-cols-[minmax(0,1fr)_208px] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_calc(340*var(--u)+68px)]">
             <div>
               <Drawing
                 as="header"

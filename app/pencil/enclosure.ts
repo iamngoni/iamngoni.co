@@ -61,15 +61,15 @@ export function planTower(plan: PlanShape): { x: number; y: number; radius: numb
   return { x, y, radius: plan.size * 0.074 };
 }
 
-/** Which wall lies under a point, or -1. A little more than the wall itself counts. */
-export function wallAt(plan: PlanShape, walls: readonly Wall[], px: number, py: number): number {
+/** Which wall lies under a point, or -1. As much as `reach` beside the wall itself counts. */
+export function wallAt(plan: PlanShape, walls: readonly Wall[], px: number, py: number, reach = 0.03): number {
   const dx = px - plan.x;
   const dy = py - plan.y;
   let degrees = Math.atan2(dx, -dy) / RAD;
   while (degrees < START) degrees += 360;
   const out = Math.hypot(dx, dy) / plan.size + 1 - radiusAt(degrees);
   let best = -1;
-  let near = 0.03;
+  let near = reach;
   walls.forEach(({ from, to, ring }, i) => {
     if (degrees < monthAngle(plan, from) - 1 || degrees > monthAngle(plan, to) + 1) return;
     const [face, thick] = RINGS[ring];

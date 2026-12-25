@@ -66,7 +66,7 @@ export function LockedPoem({ poem: { title, date }, locked }: { poem: Poem; lock
   }, [verses]);
 
   return (
-    <article className="px-edge lg:grid lg:grid-cols-[minmax(0,1fr)_calc(504*var(--u))]">
+    <article className="px-edge lg:grid lg:grid-cols-[minmax(0,1fr)_calc(504*var(--u))] lg:gap-x-10">
       <div>
         <PoemHead>
           {verses ? (
@@ -128,7 +128,7 @@ function Word({ locked, onOpen }: { locked: ProtectedContent; onOpen: (verses: V
         Word
       </label>
       <div className="mt-1.5 flex items-center gap-3 lg:gap-4">
-        <div className="field min-w-0 flex-1 text-[17px] lg:w-[300px] lg:flex-none lg:text-[18px]" data-wrong={problem === WRONG || undefined}>
+        <div className="field min-w-0 flex-1 text-[17px] lg:max-w-[300px] lg:text-[18px]" data-wrong={problem === WRONG || undefined}>
           <input
             ref={input}
             id={id}

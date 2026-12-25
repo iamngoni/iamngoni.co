@@ -157,7 +157,7 @@ const MARKS: Mark[] = [
       }
     },
   },
-  { name: "ring", width: 240, height: 66, color: SKY, draw: (s) => ring(s, [3, 3, 237, 63], 1.9, 0.95, 0.7) },
+  { name: "ring", width: 240, height: 66, color: DEEP, draw: (s) => ring(s, [3, 3, 237, 63], 1.9, 0.95, 0.7) },
   {
     name: "wrong", width: 240, height: 66, color: GRAPHITE,
     draw: (s) => {

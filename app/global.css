@@ -226,10 +226,17 @@ a:hover > .opens,
 .opens,
 .group:hover .opens-late {
   margin-inline: -3px;
-  padding: 0 3px 0.16em;
+  padding: 0 3px 0.27em;
   border-image-source: var(--mark-title);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* A title whose whole card opens it, the drawing as well. The card is `relative`, the title is not. */
+.whole::before {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 /* The one that is open or being read: a blue chevron in front of it instead of a line below */
@@ -237,6 +244,13 @@ a:hover > .opens,
   margin-left: -17px;
   padding-left: 17px;
   background: var(--mark-chevron-here) 0 0.36em / 15px 14px no-repeat;
+}
+@media (max-width: 359px) {
+  .here {
+    margin-left: -14px;
+    padding-left: 14px;
+    background-size: 11px 10px;
+  }
 }
 @media (min-width: 900px) {
   .here {
@@ -381,10 +395,11 @@ a:hover > .opens,
 
 /* Fingers need more room than the words take */
 @media (pointer: coarse) {
-  .reach::before {
+  .reach::before,
+  a.opens::before {
     content: "";
     position: absolute;
-    inset: -11px -9px;
+    inset: min(-9px, calc((100% - 44px) / 2));
   }
 }
 

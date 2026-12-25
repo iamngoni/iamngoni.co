@@ -104,7 +104,7 @@ export function ReadingTower({ post, reading: { laid, part } }: { post: Length; 
             ))}
           </ol>
         </nav>
-        <div ref={box} className="absolute inset-y-0 right-[calc(10*var(--u))] w-[min(208px,calc(208*var(--u)+20px))]">
+        <div ref={box} className="absolute inset-y-0 right-[calc(10*var(--u))] w-[min(208px,calc(208*var(--u)+20px))] xl:w-[calc(208*var(--u))]">
           <Attach
             to={box}
             pieces={[

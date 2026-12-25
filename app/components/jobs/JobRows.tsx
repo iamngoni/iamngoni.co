@@ -6,8 +6,8 @@
 //  Copyright (c) 2026 Codecraft Solutions.
 //
 /** The jobs as a list with their time, for screens where the names do not fit on the plan itself. */
-import { Link } from "@tanstack/react-router";
 import { jobs, shortPeriodOf } from "~/lib/jobs";
+import { Choice } from "../shell/Choice";
 
 /** What is written in the middle of a small plan: the job whose wall is blue. */
 export function JobInside({ index }: { index: number }) {
@@ -29,9 +29,14 @@ export function JobRows({ picked, className = "" }: { picked: number; className?
     <ul className={`xl:hidden ${className}`}>
       {jobs.map((job, i) => (
         <li key={job.id} className="flex items-baseline justify-between gap-3 py-[11px] leading-[1.42]">
-          <Link to="/experience" hash={job.id} className="reach ring-focus relative pb-[0.16em] [text-wrap:balance]">
+          <Choice
+            to="/experience"
+            hash={job.id}
+            current={i === picked && "true"}
+            className="reach ring-focus relative pb-[0.16em] [text-wrap:balance]"
+          >
             <span className={i === picked ? "here font-bold" : "opens font-semibold"}>{job.name}</span>
-          </Link>
+          </Choice>
           <span className="whitespace-nowrap text-[15px] text-soft">{shortPeriodOf(job)}</span>
         </li>
       ))}

@@ -64,7 +64,8 @@ export function JobsPlan(props: PlanProps) {
   const under = ({ target, clientX, clientY }: MouseEvent) => {
     if (!square.current || (target as Element).closest("a")) return undefined;
     const box = square.current.getBoundingClientRect();
-    const wall = wallAt(shapeIn(box.width, months), walls, clientX - box.left, clientY - box.top);
+    const reach = touched.current ? 0.075 : undefined;
+    const wall = wallAt(shapeIn(box.width, months), walls, clientX - box.left, clientY - box.top, reach);
     return wall < 0 ? undefined : wall;
   };
 

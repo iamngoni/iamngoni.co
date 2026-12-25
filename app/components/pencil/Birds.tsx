@@ -38,7 +38,7 @@ export function Birds({ apps, className = "", room = "", from = 0 }: BirdsProps)
       <Attach to={list} pieces={[{ part: "leads", options: grounds, from, lasts: 0.8 }]} />
       {apps.map((app, i) => (
         <li key={app.id} className="text-center">
-          <Link to="/code/$id" params={{ id: app.id }} className="group block outline-none">
+          <Link to="/code/$id" params={{ id: app.id }} className="group ring-focus relative block">
             <Art
               ground
               className={room ? `aspect-[147/392] lg:aspect-auto ${room}` : "aspect-[147/392]"}
@@ -57,9 +57,7 @@ export function Birds({ apps, className = "", room = "", from = 0 }: BirdsProps)
               ]}
             />
             <span className="mt-3 block px-2 text-[13px] font-semibold leading-[1.38] [text-wrap:balance] max-[399px]:px-0 max-[359px]:text-[11.5px] sm:px-0 lg:mt-[26px] lg:text-[16px]">
-              <span className="opens group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-sky">
-                {nameOf(app)}
-              </span>
+              <span className="opens">{nameOf(app)}</span>
             </span>
           </Link>
         </li>

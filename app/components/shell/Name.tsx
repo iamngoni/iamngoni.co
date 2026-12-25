@@ -11,7 +11,7 @@ import { role, siteName } from "~/lib/site";
 
 export function Name() {
   return (
-    <Link to="/" className="leading-[1.35]">
+    <Link to="/" className="ring-focus relative leading-[1.35]">
       <span className="block text-[18px] font-bold">{siteName}</span>
       <span className="block text-[15px] text-soft">{role}</span>
     </Link>

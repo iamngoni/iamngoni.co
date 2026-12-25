@@ -37,9 +37,11 @@ interface WallProps {
   /** On a phone, whether an aloe stands beside it when there is room. */
   aloe: boolean;
   seed: number;
+  /** Its place where two walls stand side by side. */
+  order: number;
 }
 
-function Wall({ poem: { slug, title, date, lengths, opening }, moon, aloe, seed }: WallProps) {
+function Wall({ poem: { slug, title, date, lengths, opening }, moon, aloe, seed, order }: WallProps) {
   const big = { measure: STONE, ...layPoem(lengths, STONE) };
   const small = big.width > 358 ? { measure: PHONE, ...layPoem(lengths, PHONE) } : big;
   /** The wall as it is on this screen, and how much bigger or smaller than it was planned. */
@@ -102,16 +104,20 @@ function Wall({ poem: { slug, title, date, lengths, opening }, moon, aloe, seed 
     "--small-w": small.width,
     "--small-h": small.height,
     "--room": Math.max(LEAST, big.width + (moon ? BESIDE_MOON : 0)),
+    "--order": order,
   } as CSSProperties;
   return (
-    <li className={`sm:w-[calc(var(--room)*var(--k))] ${moon ? "max-sm:pt-[90px] sm:pt-9" : ""}`} style={size}>
+    <li
+      className={`relative sm:w-[calc(var(--room)*var(--k))] sm:max-xl:order-[--order] ${moon ? "max-sm:pt-[90px] sm:pt-9" : ""}`}
+      style={size}
+    >
       <Art
         ground
         className="w-[min(100%,calc(var(--small-w)*1px))] [aspect-ratio:var(--small-w)/var(--small-h)] sm:w-[calc(var(--w)*var(--k))] sm:[aspect-ratio:var(--w)/var(--h)]"
         pieces={pieces}
       />
       <h2 className="mt-[18px] text-[20px] font-bold leading-[1.3] sm:mt-6 sm:max-w-[292px]">
-        <Link to="/thoughts/$slug" params={{ slug }} className="opens ring-focus relative">
+        <Link to="/thoughts/$slug" params={{ slug }} className="opens whole ring-focus">
           {title}
         </Link>
       </h2>
@@ -143,6 +149,9 @@ const last = ({ width, height }: Place) =>
 export function PoemWalls({ poems }: { poems: readonly PoemCard[] }) {
   const list = useRef<HTMLUListElement>(null);
   const longest = Math.max(...poems.map(({ lengths }) => lengths.length));
+  const moonAt = poems.findIndex(({ lengths }) => lengths.length === longest);
+  /** The longest wall takes a whole row. When the one before it is only half full, the next poem goes there. */
+  const orderOf = (i: number) => (i === moonAt && moonAt % 2 ? 2 * i + 3 : 2 * i);
   return (
     <ul
       ref={list}
@@ -156,9 +165,10 @@ export function PoemWalls({ poems }: { poems: readonly PoemCard[] }) {
           moon={poem.lengths.length === longest}
           aloe={i % 3 === 1}
           seed={poem.lengths.length}
+          order={orderOf(i)}
         />
       ))}
-      <li aria-hidden="true" className="hidden min-w-0 flex-1 basis-0 sm:block">
+      <li aria-hidden="true" className="order-last hidden min-w-0 flex-1 basis-0 sm:block">
         <Art className="h-[120px]" pieces={[{ part: "aloes", options: last, wait: 0.6, lasts: 0.8, seed: 31 }]} />
         {/* As high as a title, so that both stand on the same ground */}
         <p className="mt-6 text-[20px] leading-[1.3]">&nbsp;</p>

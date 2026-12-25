@@ -16,7 +16,7 @@ export function Header() {
     <header className="absolute inset-x-0 top-0 z-10">
       <a
         href="#page"
-        className="button ring-focus sr-only bg-paper focus:not-sr-only focus:absolute focus:left-edge focus:top-3"
+        className="button ring-focus sr-only focus:not-sr-only focus:!absolute focus:left-edge focus:top-3 focus:z-30 focus:!h-[54px] focus:!min-w-[222px] focus:!bg-paper focus:!px-7"
       >
         Skip to the page
       </a>

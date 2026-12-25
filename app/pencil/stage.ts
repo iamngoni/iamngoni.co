@@ -63,8 +63,9 @@ export interface Bleed {
 /** Heights of the window: drawings nearer than this are made ready, those further away are put aside. */
 const NEAR = 1.4;
 const FAR = 2.6;
-/** A piece begins when its upper edge has come this far into the window. */
+/** A piece begins when its upper edge has come this far into the window, or when the page has come to rest. */
 const SEEN = 0.92;
+const REST = 350;
 /** The largest canvas that phones still accept, with a little room. */
 const AREA = 15_500_000;
 /** Everything is drawn, whatever the last strokes say about their time. */
@@ -236,6 +237,8 @@ class Stage {
   private frame = 0;
   private later = 0;
   private last = 0;
+  /** When the page was last scrolled. */
+  private moved = 0;
   private still = true;
   /** How many answers are still on their way. The paper is the first one. */
   private waiting = 1;
@@ -247,7 +250,11 @@ class Stage {
     this.watch = new ResizeObserver(soon);
     this.watch.observe(document.body);
     addEventListener("resize", soon);
-    addEventListener("scroll", () => this.wake(), { passive: true });
+    const scrolled = () => {
+      this.moved = performance.now();
+      this.wake();
+    };
+    addEventListener("scroll", scrolled, { passive: true });
     document.addEventListener("visibilitychange", () => this.wake());
 
     const patience = new Promise((done) => setTimeout(done, 3000));
@@ -447,7 +454,9 @@ class Stage {
     if (!paper) return false;
 
     const quick = this.calm.matches || this.hurry;
-    const seen = top < high * SEEN && top + drawing.height > 0;
+    const resting = now - this.moved > REST;
+    const edge = high * (resting ? 1 : SEEN);
+    const seen = top < edge && top + drawing.height > 0;
     if (seen) drawing.began ??= now;
     for (const layer of [drawing.base, drawing.over]) {
       if (!layer?.worn) continue;
@@ -468,7 +477,7 @@ class Stage {
         if (past || quick) {
           sketch.begun = true;
           sketch.reached = until;
-        } else if (y < high * SEEN) {
+        } else if (y < edge) {
           sketch.seen ??= now;
           const start = Math.max(
             (drawing.began ?? now) + (piece.from ?? 0) * 1000,
@@ -480,6 +489,7 @@ class Stage {
           }
           sketch.begun = true;
         } else {
+          if (y < high) busy = true;
           continue;
         }
       }

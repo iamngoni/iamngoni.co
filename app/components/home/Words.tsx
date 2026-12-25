@@ -89,7 +89,7 @@ function Side({ id, lines: [first, second], more: [to, label], className = "", c
       <Title id={id} big={48} small={45} lasts={0.7}>
         {[{ text: first }, { text: second, from: 0.35 }]}
       </Title>
-      <ul className="mt-7 space-y-[22px] lg:mt-[calc(38*var(--u))] lg:min-h-[calc(414*var(--u))] lg:pb-7">{children}</ul>
+      <ul className="mt-7 space-y-[22px] lg:mt-[calc(38*var(--u))] lg:min-h-[calc(414*var(--u))] lg:pb-7 lg:max-xl:flex-1">{children}</ul>
       <div className="mt-7 lg:mt-3">
         <Link to={to} className="link reach ring-focus">
           {label}

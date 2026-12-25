@@ -52,7 +52,7 @@ export function Towers({ posts }: { posts: readonly PostCard[] }) {
           </div>
           <div className="lg:self-start lg:pr-7 lg:pt-[34px]">
             <h2 className="max-w-[262px] text-[20px] font-bold leading-[1.3] [text-wrap:balance] lg:text-[21px]">
-              <Link to="/blog/$slug" params={{ slug: post.slug }} className="opens ring-focus relative">
+              <Link to="/blog/$slug" params={{ slug: post.slug }} className="opens whole ring-focus">
                 {post.title}
               </Link>
             </h2>

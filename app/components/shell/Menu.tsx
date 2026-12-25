@@ -95,7 +95,7 @@ function Page({ label, to, index }: (typeof pages)[number] & { index: number }) 
       <Link
         ref={ref}
         to={to}
-        className="ring-focus flex h-full items-center whitespace-nowrap pl-[18px] text-[22px] font-bold"
+        className="ring-focus flex h-full items-center whitespace-nowrap pl-[18px] text-[22px] font-bold max-[359px]:pl-3 max-[359px]:text-[19.5px]"
       >
         {label}
       </Link>

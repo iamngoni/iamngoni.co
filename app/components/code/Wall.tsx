@@ -132,7 +132,7 @@ function ProjectStone({ project, gone, darker, order }: StoneProps) {
       <Link
         to="/code/$id"
         params={{ id }}
-        className={`ring-focus relative flex h-full flex-col justify-center px-3.5 leading-[1.3] outline-none lg:min-h-0 lg:whitespace-nowrap lg:px-[15px] lg:max-[989px]:px-[9px] ${
+        className={`ring-focus relative flex h-full flex-col justify-center px-3.5 leading-[1.3] outline-none lg:min-h-0 lg:whitespace-nowrap lg:px-[15px] lg:max-[1299px]:px-3 lg:max-[989px]:px-[9px] ${
           featured ? "min-h-[82px] py-2 lg:py-0" : "whitespace-nowrap"
         } ${gone ? "text-faint" : ""}`}
       >

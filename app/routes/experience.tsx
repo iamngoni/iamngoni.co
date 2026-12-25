@@ -6,13 +6,14 @@
 //  Copyright (c) 2026 Codecraft Solutions.
 //
 /** The seven jobs in words, with the plan beside them. The wall of the job that is being read is blue. */
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import { JobInside, JobRows } from "~/components/jobs/JobRows";
 import { JobsPlan } from "~/components/jobs/JobsPlan";
 import { JobText } from "~/components/jobs/JobText";
 import { Drawing } from "~/components/pencil/Drawing";
 import { Title } from "~/components/pencil/Title";
+import { Choice } from "~/components/shell/Choice";
 import { Footer } from "~/components/shell/Footer";
 import { readToday } from "~/lib/content";
 import { jobs } from "~/lib/jobs";
@@ -73,18 +74,18 @@ function Experience() {
               <JobInside index={picked} />
               <ul className="absolute left-[34.1%] top-1/2 hidden -translate-y-1/2 xl:block" aria-label="Jobs">
                 {jobs.map((job, i) => (
-                  <li key={job.id} data-word className="h-[29px] whitespace-nowrap leading-[29px]">
-                    <Link
+                  <li key={job.id} data-word className="h-[calc(29*var(--u))] whitespace-nowrap text-[calc(18*var(--u))] leading-[calc(29*var(--u))]">
+                    <Choice
                       to="/experience"
                       hash={job.id}
                       {...SMOOTH}
                       className={`ring-focus relative ${i === picked ? "here font-bold" : "opens font-semibold"}`}
-                      aria-current={i === read ? "location" : undefined}
+                      current={i === read && "location"}
                       onPointerEnter={() => point(i)}
                       onPointerLeave={() => point(undefined)}
                     >
                       {job.name}
-                    </Link>
+                    </Choice>
                   </li>
                 ))}
               </ul>
