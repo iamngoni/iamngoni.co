@@ -35,5 +35,23 @@ export default defineConfig({
   server: {
     preset: "cloudflare-pages",
     unenv: cloudflare,
+    // Files are served straight from the edge, without starting the worker.
+    // The old /poetry addresses are here too, because redirects in public/_redirects
+    // only work for addresses that the worker does not answer.
+    cloudflare: {
+      pages: {
+        routes: {
+          exclude: [
+            "/_build/*",
+            "/assets/*",
+            "/apps/*",
+            "/images/*",
+            "/fonts/*",
+            "/poetry",
+            "/poetry/*",
+          ],
+        },
+      },
+    },
   },
 });

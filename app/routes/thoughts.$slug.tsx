@@ -1,5 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { Link, createFileRoute, redirect } from "@tanstack/react-router";
+import {
+  Link,
+  createFileRoute,
+  notFound,
+  redirect,
+} from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, AlignLeft, Lock } from "lucide-react";
 import { decryptProtectedContent } from "~/lib/protected-content";
 import { getPoemBySlug, type Poem } from "~/lib/poetry";
@@ -25,6 +30,9 @@ export const Route = createFileRoute("/thoughts/$slug")({
         statusCode: 301,
       });
     }
+  },
+  loader: ({ params }) => {
+    if (!getPoemBySlug(params.slug)) throw notFound();
   },
   head: ({ params }) => {
     const poem = getPoemBySlug(params.slug);

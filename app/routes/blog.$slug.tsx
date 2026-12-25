@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import {
   isValidElement,
   useMemo,
@@ -18,6 +18,9 @@ import {
 } from "~/lib/site";
 
 export const Route = createFileRoute("/blog/$slug")({
+  loader: ({ params }) => {
+    if (!getPostBySlug(params.slug)) throw notFound();
+  },
   head: ({ params }) => {
     const post = getPostBySlug(params.slug);
     const url = `${siteUrl}/blog/${post?.slug ?? params.slug}`;

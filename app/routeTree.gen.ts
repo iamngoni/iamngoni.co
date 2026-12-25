@@ -13,6 +13,7 @@
 import { Route as rootRoute } from './routes/__root'
 import { Route as ThoughtsImport } from './routes/thoughts'
 import { Route as BlogImport } from './routes/blog'
+import { Route as SplatImport } from './routes/$'
 import { Route as IndexImport } from './routes/index'
 import { Route as ThoughtsIndexImport } from './routes/thoughts.index'
 import { Route as BlogIndexImport } from './routes/blog.index'
@@ -30,6 +31,12 @@ const ThoughtsRoute = ThoughtsImport.update({
 const BlogRoute = BlogImport.update({
   id: '/blog',
   path: '/blog',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const SplatRoute = SplatImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -72,6 +79,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatImport
       parentRoute: typeof rootRoute
     }
     '/blog': {
@@ -149,6 +163,7 @@ const ThoughtsRouteWithChildren = ThoughtsRoute._addFileChildren(
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/blog': typeof BlogRouteWithChildren
   '/thoughts': typeof ThoughtsRouteWithChildren
   '/blog/$slug': typeof BlogSlugRoute
@@ -159,6 +174,7 @@ export interface FileRoutesByFullPath {
 
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/thoughts/$slug': typeof ThoughtsSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -168,6 +184,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRoute
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/blog': typeof BlogRouteWithChildren
   '/thoughts': typeof ThoughtsRouteWithChildren
   '/blog/$slug': typeof BlogSlugRoute
@@ -180,6 +197,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/blog'
     | '/thoughts'
     | '/blog/$slug'
@@ -187,10 +205,11 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/thoughts/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/blog/$slug' | '/thoughts/$slug' | '/blog' | '/thoughts'
+  to: '/' | '/$' | '/blog/$slug' | '/thoughts/$slug' | '/blog' | '/thoughts'
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/blog'
     | '/thoughts'
     | '/blog/$slug'
@@ -202,12 +221,14 @@ export interface FileRouteTypes {
 
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   BlogRoute: typeof BlogRouteWithChildren
   ThoughtsRoute: typeof ThoughtsRouteWithChildren
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   BlogRoute: BlogRouteWithChildren,
   ThoughtsRoute: ThoughtsRouteWithChildren,
 }
@@ -223,12 +244,16 @@ export const routeTree = rootRoute
       "filePath": "__root.tsx",
       "children": [
         "/",
+        "/$",
         "/blog",
         "/thoughts"
       ]
     },
     "/": {
       "filePath": "index.tsx"
+    },
+    "/$": {
+      "filePath": "$.tsx"
     },
     "/blog": {
       "filePath": "blog.tsx",
