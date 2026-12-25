@@ -13,6 +13,13 @@ import { clamp } from "./field";
 import { Random } from "./random";
 import type { Box } from "./shape";
 
+// ---- A year of a project as a band of chevrons
+
+/** How wide one week is before the band is made to fit its place. */
+export const WEEK = 16.8;
+/** How high a week with this many commits stands. */
+export const toothHeight = (commits: number) => 6.5 + 2.86 * Math.sqrt(commits);
+
 // ---- A post as a tower
 
 export interface TowerPlan {

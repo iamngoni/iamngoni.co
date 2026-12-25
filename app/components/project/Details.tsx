@@ -6,7 +6,8 @@
 //  Copyright (c) 2026 Codecraft Solutions.
 //
 /** What a project does, what it is built with, and its last 52 weeks. Projects only show what they have. */
-import { weeksOf, yearInWords } from "~/lib/activity";
+import { weeksOf, weekStart, yearInWords } from "~/lib/activity";
+import { addDays } from "~/lib/dates";
 import type { Project } from "~/lib/projects";
 import { Drawing } from "../pencil/Drawing";
 import { Stone } from "../pencil/Stone";
@@ -55,9 +56,15 @@ export function BuiltWith({ stack }: { stack: readonly string[] }) {
   );
 }
 
-export function LastYear({ project: { id, title } }: { project: Project }) {
+export function LastYear({ project: { id, title, github } }: { project: Project }) {
   const weeks = weeksOf(id);
   if (!weeks) return null;
+  /** The commits of a week, when everybody may read the code. */
+  const commits = (week?: number) => {
+    if (week === undefined || !github) return undefined;
+    const from = weekStart(week);
+    return `${github}/commits?since=${from}&until=${addDays(from, 6)}`;
+  };
   return (
     <Drawing className="mt-[76px] px-edge lg:mt-[calc(100*var(--u))]" aria-labelledby="weeks">
       <Title id="weeks" big={64} small={45} className="max-lg:max-w-[calc(300*var(--p))]">
@@ -70,6 +77,8 @@ export function LastYear({ project: { id, title } }: { project: Project }) {
         high={[2.5, 1.35]}
         className="mt-3 h-[138px] lg:h-[calc(230*var(--u))]"
         lasts={1.8}
+        way={commits}
+        does="see them on GitHub"
       />
       <Months />
     </Drawing>

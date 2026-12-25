@@ -11,14 +11,10 @@
  * It knows nothing about the browser: it runs in the worker, on the main thread and in tests.
  */
 import { clamp, type Field } from "./field";
+import { BLUE, GREY, type Lead } from "./leads";
 import { Random } from "./random";
-import { type Box, type Shape } from "./shape";
-
-/** Graphite for what is there. */
-export const GREY = 0;
-/** Light blue for guide lines, for what can be pressed, and for what comes next. */
-export const BLUE = 1;
-export type Lead = typeof GREY | typeof BLUE;
+import type { Box, Shape } from "./shape";
+import { FIRST, LAST, POINT_BYTES, WIDTH_STEPS, type PackedStrokes } from "./strokes";
 
 type When = number | ((x: number, y: number) => number);
 
@@ -106,29 +102,6 @@ export interface Placement {
   /** Strokes that end up completely outside of this box are left out. */
   within?: Box;
 }
-
-/** Strokes in the order they are drawn, packed for the graphics card. */
-export interface PackedStrokes {
-  /** 16 bytes a point: x, y and time as floats, then half width, pressure, lead and place in the stroke. */
-  points: ArrayBuffer;
-  pointCount: number;
-  /** The first point of every stroke, and one more entry for the end. */
-  first: Uint32Array;
-  /** When each stroke begins. */
-  starts: Float32Array;
-  /** When the last of the strokes up to this one ends. */
-  reach: Float32Array;
-  /** The box around every stroke, its thickness included: left, top, right, bottom. */
-  boxes: Float32Array;
-}
-
-/** Bytes for one point in `PackedStrokes.points`. */
-export const POINT_BYTES = 16;
-/** Half widths are kept in steps of 1/64. */
-export const WIDTH_STEPS = 64;
-/** Marks the first and the last point of a stroke. */
-export const FIRST = 1;
-export const LAST = 2;
 
 const TURN = Math.PI * 2;
 const moment = (when: When | undefined, fallback: number, x: number, y: number) =>

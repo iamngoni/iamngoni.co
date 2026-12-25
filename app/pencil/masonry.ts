@@ -9,9 +9,10 @@
  * Stones seen straight from the front. The pages lay them out with real text; this module only draws
  * the stone around a name, rows of small ones, and the blue that shows what is pointed at.
  */
+import { GREY, type Lead } from "./leads";
 import type { Random } from "./random";
 import { both, box, either, outline, without, type Box, type Shape } from "./shape";
-import { GREY, type Lead, type Sheet } from "./sheet";
+import type { Sheet } from "./sheet";
 import { drawStones, ring, stone, Stones, type StoneStyle } from "./stones";
 
 /**

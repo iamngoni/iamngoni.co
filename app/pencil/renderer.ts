@@ -12,7 +12,7 @@
  * Only the part of the picture that the new strokes touch is copied.
  */
 import { GRAPHITE, SKY, TOOTH_SIZE, type Lay } from "./lead";
-import { POINT_BYTES, type PackedStrokes } from "./sheet";
+import { POINT_BYTES, type PackedStrokes } from "./strokes";
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -264,7 +264,7 @@ export class Pencil {
         this.tile(target, x, y, Math.min(TILE, right - x), Math.min(TILE, bottom - y), count);
       }
     }
-    return true;
+    return !gl.isContextLost();
   }
 
   private tile(

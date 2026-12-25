@@ -10,8 +10,9 @@
  * are. Every bird stands for one app that runs in the browser.
  */
 import { clamp, cloud, ease } from "../field";
+import { BLUE, GREY } from "../leads";
 import { Grid } from "../relief";
-import { BLUE, GREY, Sheet } from "../sheet";
+import { Sheet } from "../sheet";
 import { meadow, spline } from "../stones";
 
 interface Bird {

@@ -9,10 +9,22 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { dayOfStone, FIRST_STONES, laidBefore, monthsOnBand, sum, weeksOf, weekStart, yearInWords } from "../app/lib/activity";
+import { monthsOnBand, sum, weekInWords, weeksOf, weekStart, yearInWords } from "../app/lib/activity";
 import { addDays, dayAndMonth, daysBetween, longDate, shortDate, today, weekFrom } from "../app/lib/dates";
 import { jobs, lengthOf, monthOf, monthsOf, periodOf, planOf, shortPeriodOf } from "../app/lib/jobs";
 import { projects } from "../app/lib/projects";
+import {
+  dayInWords,
+  dayOfStone,
+  daysOf,
+  FIRST_STONES,
+  laidBefore,
+  LAST_STONES,
+  nearest,
+  partsOf,
+  stonesOf,
+  wallInWords,
+} from "../app/lib/wall";
 import { yearFrom } from "../app/lib/year";
 import { fc } from "./pinned";
 
@@ -55,6 +67,79 @@ test("every stone belongs to the day on which it was laid", async () => {
       assert.equal(laid[own.length], total);
     }),
   );
+});
+
+test("both drawings together hold the newest contributions, each of them once", async () => {
+  await fc.assert(
+    fc.property(fc.nat(40_000), (total) => {
+      const [first, last] = partsOf(total);
+      assert.equal(first.begins + first.stones, last.begins);
+      assert.equal(last.begins + last.stones, total);
+      assert.ok(first.stones <= FIRST_STONES && last.stones <= LAST_STONES);
+      // Something is only left out when both are full, and the last one is only begun when the first is full
+      assert.ok(first.begins === 0 || first.stones + last.stones === FIRST_STONES + LAST_STONES);
+      assert.ok(last.stones === 0 || first.stones === FIRST_STONES);
+    }),
+  );
+});
+
+test("the days share the stones of a drawing between them", async () => {
+  await fc.assert(
+    fc.property(counts, fc.nat(), fc.nat(), (own, a, b) => {
+      const total = sum(own);
+      fc.pre(total > 0);
+      const begins = a % total;
+      const part = { begins, stones: 1 + (b % (total - begins)) };
+      const laid = laidBefore(own);
+      const [from, to] = daysOf(laid, part);
+      let next = 0;
+      own.forEach((count, day) => {
+        const [first, end] = stonesOf(laid, day, part);
+        assert.ok(end - first >= 0 && end - first <= count);
+        if (end > first) {
+          assert.equal(first, next);
+          assert.ok(day >= from && day <= to);
+          assert.equal(dayOfStone(laid, begins + first), day);
+          next = end;
+        }
+      });
+      assert.equal(next, part.stones);
+    }),
+  );
+});
+
+test("the stone next to the pointer is found, and none that is too far away", async () => {
+  const at = fc.integer({ min: 0, max: 60 });
+  await fc.assert(
+    fc.property(fc.array(fc.tuple(at, at), { maxLength: 30 }), at, at, fc.integer({ min: 1, max: 40 }), (stones, x, y, reach) => {
+      const far = stones.map(([a, b]) => Math.hypot(a - x, b - y));
+      const found = nearest(Float32Array.from(stones.flat()), x, y, reach);
+      const least = Math.min(...far);
+      if (least < reach - 1e-6) assert.ok(Math.abs(far[found] - least) < 1e-6);
+      else if (least > reach + 1e-6) assert.equal(found, -1);
+    }),
+  );
+});
+
+test("a day and a week are told in a few words", () => {
+  assert.equal(dayInWords(0, 0), "No contributions");
+  assert.equal(dayInWords(1, 1), "1 contribution, 1 stone");
+  assert.equal(dayInWords(180, 180), "180 contributions, 180 stones");
+  assert.equal(dayInWords(1400, 1), "1,400 contributions, 1 stone here");
+  assert.equal(weekInWords(0, "Otis"), "No commits to Otis");
+  assert.equal(weekInWords(1, "Otis"), "1 commit to Otis");
+  assert.equal(weekInWords(1746, "Kanso"), "1,746 commits to Kanso");
+});
+
+test("what is said about the wall is true in a quiet year and in a busy one", () => {
+  assert.equal(
+    wallInWords(12_099),
+    "Every stone in the great wall is one contribution from the last year, 12,099 in all. It starts here and goes on at the end of the page.",
+  );
+  assert.match(wallInWords(900), /^The first 900 stones .* one for each\.$/);
+  const room = (FIRST_STONES + LAST_STONES).toLocaleString("en");
+  assert.ok(!wallInWords(FIRST_STONES + LAST_STONES).includes("room"));
+  assert.ok(wallInWords(20_000).includes(`last year. It has room for the newest ${room} of 20,000. It starts here`));
 });
 
 test("a year is only taken when it is whole", async () => {

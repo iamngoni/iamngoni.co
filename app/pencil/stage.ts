@@ -113,6 +113,11 @@ class Layer {
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
+    // The graphics card may forget a picture, above all while the page is in the background
+    canvas.addEventListener("contextrestored", () => {
+      this.worn = true;
+      theStage().wake();
+    });
   }
 
   get empty(): boolean {
@@ -418,7 +423,10 @@ class Stage {
         }
         if (marks) sketch.piece.onMarks?.(marks);
       },
-      () => sketch.piece.onFail?.(),
+      (reason) => {
+        console.warn(`The part "${job.part}" was not drawn:`, reason);
+        sketch.piece.onFail?.();
+      },
     ).finally(() => this.heard());
   }
 

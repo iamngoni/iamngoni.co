@@ -15,9 +15,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { rub, tooth } from "../app/pencil/lead";
+import { BLUE, GREY, type Lead } from "../app/pencil/leads";
 import { rim } from "../app/pencil/masonry";
 import { box } from "../app/pencil/shape";
-import { BLUE, GREY, Sheet, type Lead } from "../app/pencil/sheet";
+import { Sheet } from "../app/pencil/sheet";
 
 /** Points for one unit: three for what has to be sharp, two for what only fills. */
 const SHARP = 3;

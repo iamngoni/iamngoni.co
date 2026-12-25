@@ -9,13 +9,9 @@
  * The chevron pattern from the top of the great wall, with a year of commits in it: one tooth for
  * each week, higher for more.
  */
+import { toothHeight, WEEK } from "../measure";
 import { outline } from "../shape";
-import { Sheet } from "../sheet";
-
-/** How wide one week is before the band is made to fit its place. */
-export const WEEK = 16.8;
-/** How high a week with this many commits stands. */
-export const toothHeight = (commits: number) => 6.5 + 2.86 * Math.sqrt(commits);
+import type { Sheet } from "../sheet";
 
 /** One project's year. The zigzag stands on a course of flat stones whose upper edge is at 0. */
 export function drawChevrons(sheet: Sheet, weeks: readonly number[]): void {

@@ -12,7 +12,7 @@
  */
 import { useMemo, useRef, type MouseEvent, type ReactNode } from "react";
 import { planOf } from "~/lib/jobs";
-import { monthAngle, planPoint, planTower, wallAt, type PlanShape } from "~/pencil/makers/plan";
+import { monthAngle, planPoint, planTower, wallAt, type PlanShape } from "~/pencil/enclosure";
 import type { Place } from "~/pencil/stage";
 import { Art } from "../pencil/Drawing";
 
@@ -47,6 +47,8 @@ interface PlanProps {
 export function JobsPlan(props: PlanProps) {
   const { today, picked, from = 1.6, stone = 1, words, className = "", label, onPoint, onPress, children } = props;
   const square = useRef<HTMLDivElement>(null);
+  /** Not every browser says with a click that it was a finger. */
+  const touched = useRef(false);
   const { months, walls, years } = useMemo(() => planOf(today), [today]);
   const unit = shapeIn(1, months);
   const tower = planTower(unit);
@@ -70,6 +72,9 @@ export function JobsPlan(props: PlanProps) {
     <div
       ref={square}
       className={`relative aspect-square ${className}`}
+      onPointerDown={({ pointerType }) => {
+        touched.current = pointerType === "touch";
+      }}
       onPointerMove={(event) => {
         if (event.pointerType !== "mouse" || (event.target as Element).closest("a")) return;
         const wall = under(event);
@@ -79,7 +84,7 @@ export function JobsPlan(props: PlanProps) {
       onPointerLeave={() => onPoint(undefined)}
       onClick={(event) => {
         const wall = under(event);
-        if (wall !== undefined) onPress(wall, (event.nativeEvent as PointerEvent).pointerType === "touch");
+        if (wall !== undefined) onPress(wall, touched.current);
       }}
     >
       <Art

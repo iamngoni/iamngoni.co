@@ -5,42 +5,86 @@
 //  Created by Ngonidzashe Mangudya on 25/12/2026.
 //  Copyright (c) 2026 Codecraft Solutions.
 //
-/** A project's last 52 weeks as a band of chevrons, and the names of the months below it. */
-import { amount, monthsOnBand, sum, weeksOf } from "~/lib/activity";
+/**
+ * A project's last 52 weeks as a band of chevrons, and the names of the months below it. Whoever points
+ * at a tooth gets to know its week.
+ */
+import { useState } from "react";
+import { amount, monthsOnBand, sum, weekInWords, weeksOf, weekStart } from "~/lib/activity";
+import { weekFrom } from "~/lib/dates";
+import { toothHeight, WEEK } from "~/pencil/measure";
 import type { Place } from "~/pencil/stage";
-import { WEEK } from "~/pencil/makers/chevrons";
 import { Art } from "./Drawing";
+import { Pointing, type Pointed } from "./Pointing";
 
 interface BandProps {
   project: string;
   name: string;
+  /** Its size and its place. */
   className: string;
   from?: number;
   lasts?: number;
   seed?: number;
   /** How much higher than usual the teeth are, on a wide screen and on a phone. */
   high?: readonly [number, number];
+  /** What a click on a week opens, and what that does, as in "open Kanso". */
+  way?: (week?: number) => string | undefined;
+  does?: string;
 }
 
-export function WeekBand({ project, name, className, from, lasts = 1.1, seed = 66, high = [1, 1] }: BandProps) {
+export function WeekBand(props: BandProps) {
+  const { project, name, className, from, lasts = 1.1, seed = 66, high = [1, 1], way, does } = props;
+  const [pointed, point] = useState<Pointed>();
   const weeks = weeksOf(project);
   if (!weeks) return null;
-  const options = ({ width, height, room }: Place) => {
+
+  /** How much larger the pattern gets on this band, along it and up. */
+  const sizeOf = (width: number, room: number) => {
     const scale = width / (weeks.length * WEEK);
-    const [wide, small] = high;
-    return {
-      weeks,
-      ground: height,
-      high: Math.max(0.62, Math.min(1, scale ** 0.54)) * (room < 900 ? small : wide),
-      thin: scale < 1 ? Math.max(0.6, scale ** 0.58) : Math.min(1.25, 1 + 0.16 * (scale - 1)),
-    };
+    return { scale, up: Math.max(0.62, Math.min(1, scale ** 0.54)) * high[room < 900 ? 1 : 0] };
   };
+  const band = ({ width, height, room }: Place) => {
+    const { scale, up } = sizeOf(width, room);
+    const thin = scale < 1 ? Math.max(0.6, scale ** 0.58) : Math.min(1.25, 1 + 0.16 * (scale - 1));
+    return { weeks, ground: height, high: up, thin };
+  };
+  const tooth = (week: number, width: number, ground: number, room: number) => ({
+    x: (week * width) / weeks.length,
+    width: width / weeks.length,
+    high: toothHeight(weeks[week]) * sizeOf(width, room).up,
+    ground,
+  });
+
   return (
-    <Art
-      className={className}
-      label={`${name}: ${amount(sum(weeks))} commits in the last 52 weeks, at most ${amount(Math.max(...weeks))} in one.`}
-      pieces={[{ part: "chevrons", options, from, lasts, seed }]}
-    />
+    <div className={`relative ${className}`}>
+      <Art
+        className="absolute inset-0"
+        label={`${name}: ${amount(sum(weeks))} commits in the last 52 weeks, at most ${amount(Math.max(...weeks))} in one.`}
+        pieces={[
+          { part: "chevrons", options: band, from, lasts, seed },
+          pointed && {
+            part: "week",
+            layer: "over",
+            lasts: 0.22,
+            options: ({ width, height, room }) => tooth(pointed.index, width, height, room),
+          },
+        ]}
+      />
+      <Pointing
+        label={`${name}, week by week`}
+        range={[0, weeks.length - 1]}
+        at={(x, _y, { width }) => Math.min(weeks.length - 1, Math.max(0, Math.floor((x / width) * weeks.length)))}
+        placeOf={(week, { width, height }) => {
+          const own = tooth(week, width, height, document.documentElement.clientWidth);
+          return [own.x, height - own.high, own.x + own.width, height];
+        }}
+        tell={(week) => [weekFrom(weekStart(week)), weekInWords(weeks[week], name)]}
+        way={way}
+        does={does}
+        pointed={pointed}
+        onPoint={point}
+      />
+    </div>
   );
 }
 

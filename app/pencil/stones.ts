@@ -10,8 +10,9 @@
  * Also what grows between them: grass, leaves and the tall aloes of the valley.
  */
 import { clamp, cloud, ease, type Field } from "./field";
+import { BLUE } from "./leads";
 import { type Random } from "./random";
-import { BLUE, type Sheet } from "./sheet";
+import type { Sheet } from "./sheet";
 
 /** Numbers for one stone: 14 points on its rim from the upper left, clockwise, as x and y. */
 export const RIM = 28;

@@ -11,8 +11,9 @@
  * the right for wide screens. Measures of the world are in metres.
  */
 import { between, clamp, cloud, ease, Mask, type Field } from "../field";
+import { BLUE, GREY } from "../leads";
 import { Drift } from "../random";
-import { BLUE, GREY, Sheet } from "../sheet";
+import { Sheet } from "../sheet";
 import {
   aloe,
   course,

@@ -11,6 +11,7 @@ import test from "node:test";
 import { glide } from "../app/lib/progress";
 import { decryptProtectedContent, isWrongWord, type ProtectedContent } from "../app/lib/protected-content";
 import { fit, shareOf } from "../app/lib/runner";
+import { slipAt } from "../app/lib/slip";
 import { spread } from "../app/lib/spread";
 import { fc } from "./pinned";
 
@@ -37,6 +38,27 @@ test("labels never cover each other and move as little as they can", async () =>
     }),
   );
   assert.deepEqual(spread([], [], 4, 0, 10), []);
+});
+
+test("the slip lies next to what is pointed at, never on it, and always on the page", async () => {
+  const n = (min: number, max: number) => fc.integer({ min, max });
+  await fc.assert(
+    fc.property(n(320, 1600), n(500, 1000), n(0, 1600), n(80, 900), n(0, 40), n(0, 90), n(80, 290), n(40, 100), fc.boolean(), (w, h, x, y, wide, high, width, height, beside) => {
+      const page = [12, 8, w - 12, h - 8] as const;
+      const spot = [Math.min(x, w - wide), y, Math.min(x, w - wide) + wide, y + high] as const;
+      const [left, top] = slipAt(spot, [width, height], page, beside);
+      assert.ok(left >= page[0] && left + width <= page[2]);
+      assert.ok(top >= page[1]);
+      const over = left < spot[2] && left + width > spot[0] && top < spot[3] && top + height > spot[1];
+      // Beside a thing there has to be room for it at all
+      if (!beside || w > 2 * (width + 60) + wide) assert.ok(!over);
+    }),
+  );
+  // Clear of the foot of a low tooth, and as high as a high one
+  assert.deepEqual(slipAt([500, 68, 517, 75], [170, 62], [-124, -300, 1016, 500], true), [290, -1]);
+  assert.deepEqual(slipAt([500, -10, 517, 75], [170, 62], [-124, -300, 1016, 500], true), [290, -34]);
+  // What stands before the drawing stays free
+  assert.deepEqual(slipAt([50, 60, 67, 75], [170, 62], [-420, -300, 1016, 500], true)[0], 107);
 });
 
 test("a bar only moves on, and never past its goal while something is missing", async () => {

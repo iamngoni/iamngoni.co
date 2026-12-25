@@ -50,6 +50,8 @@ export function SixProjects() {
               className="-mt-[26px] h-[60px] lg:mt-0 lg:h-[75px]"
               from={0.1 * i}
               seed={60 + i}
+              way={() => `/code/${id}`}
+              does={`open ${title}`}
             />
           </li>
         ))}

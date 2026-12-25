@@ -55,6 +55,22 @@
     --u: 1px;
     --scene: var(--u);
     --p: calc(min(100vw, 560px) / 402);
+    /* The small marks. Most of them travel inside this file, so each is named only here. */
+    --mark-link: url("./marks/link.png");
+    --mark-link-on: url("./marks/link-on.png");
+    --mark-title: url("./marks/title.png");
+    --mark-chevron-here: url("./marks/chevron-here.png");
+    --mark-hatch: url("./marks/hatch.png");
+    --mark-button: url("./marks/button.png");
+    --mark-hatch-on: url("./marks/hatch-on.png");
+    --mark-waiting: url("./marks/waiting.png");
+    --mark-rule: url("./marks/rule.png");
+    --mark-foot: url("./marks/foot.png");
+    --mark-ring: url("./marks/ring.png");
+    --mark-wrong: url("./marks/wrong.png");
+    --mark-guide: url("./marks/guide.png");
+    --mark-chevron: url("./marks/chevron.png");
+    --mark-margin: url("./marks/margin.png");
   }
 
   @media (min-width: 900px) {
@@ -175,14 +191,14 @@
 .group:hover .opens-late,
 .post a {
   border: 0 solid transparent;
-  border-image: url("./marks/link.png") 0 18 16 18 / 0 9px 8px 9px repeat;
+  border-image: var(--mark-link) 0 18 16 18 / 0 9px 8px 9px repeat;
 }
 .link:hover,
 .opens:hover,
 a:hover > .opens,
 .group:hover .opens,
 .post a:hover {
-  border-image-source: url("./marks/link-on.png");
+  border-image-source: var(--mark-link-on);
 }
 
 .link {
@@ -199,11 +215,11 @@ a:hover > .opens,
   border-image-source: none;
 }
 .place:hover {
-  border-image-source: url("./marks/title.png");
+  border-image-source: var(--mark-title);
 }
 .place[aria-current="page"] {
   @apply font-bold;
-  border-image-source: url("./marks/link.png");
+  border-image-source: var(--mark-link);
 }
 
 /* A title that opens something: a thin line under every row of it */
@@ -211,7 +227,7 @@ a:hover > .opens,
 .group:hover .opens-late {
   margin-inline: -3px;
   padding: 0 3px 0.16em;
-  border-image-source: url("./marks/title.png");
+  border-image-source: var(--mark-title);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -220,7 +236,7 @@ a:hover > .opens,
 .here {
   margin-left: -17px;
   padding-left: 17px;
-  background: url("./marks/chevron-here.png") 0 0.36em / 15px 14px no-repeat;
+  background: var(--mark-chevron-here) 0 0.36em / 15px 14px no-repeat;
 }
 @media (min-width: 900px) {
   .here {
@@ -231,7 +247,7 @@ a:hover > .opens,
 
 .button {
   @apply relative isolate inline-flex h-[50px] items-center justify-center whitespace-nowrap px-6 font-semibold lg:h-[54px] lg:px-7;
-  background: url("./marks/hatch.png") 0 0 / 256px 66px repeat-x;
+  background: var(--mark-hatch) 0 0 / 256px 66px repeat-x;
 }
 .button::before {
   content: "";
@@ -239,10 +255,10 @@ a:hover > .opens,
   inset: 0;
   z-index: -1;
   border: 16px solid transparent;
-  border-image: url("./marks/button.png") 48 / 16px / 7px stretch;
+  border-image: var(--mark-button) 48 / 16px / 7px stretch;
 }
 .button:hover {
-  background-image: url("./marks/hatch-on.png");
+  background-image: var(--mark-hatch-on);
 }
 /* A button that waits is only dashed */
 .button[aria-disabled="true"],
@@ -253,14 +269,14 @@ a:hover > .opens,
 .button[aria-disabled="true"]::before,
 .button:disabled::before {
   border-width: 13px;
-  border-image: url("./marks/waiting.png") 39 / 13px / 1px round;
+  border-image: var(--mark-waiting) 39 / 13px / 1px round;
 }
 
 /* While something starts, blue strokes fill the button as far as it has come */
 .button[aria-disabled="true"] {
   background:
     linear-gradient(90deg, transparent var(--share, 0%), theme("colors.paper") var(--share, 0%)),
-    url("./marks/hatch.png") 0 0 / 256px 66px repeat-x;
+    var(--mark-hatch) 0 0 / 256px 66px repeat-x;
 }
 
 /* Where an app runs: the screen of the drawn phone, the whole window of a real one, or the whole screen */
@@ -286,7 +302,7 @@ a:hover > .opens,
   inset: 46px 0 auto;
   z-index: 1;
   height: 5px;
-  background: url("./marks/rule.png") 0 0 / 100% 5px no-repeat;
+  background: var(--mark-rule) 0 0 / 100% 5px no-repeat;
   pointer-events: none;
 }
 /* The part of the page with an open app lies over everything else */
@@ -302,12 +318,12 @@ a:hover > .opens,
 /* Where a terminal waits for the next command */
 .cursor {
   @apply inline-block h-[17px] w-[9px] align-[-3px];
-  background: url("./marks/hatch-on.png") 0 0 / 256px 66px;
+  background: var(--mark-hatch-on) 0 0 / 256px 66px;
 }
 
 .field {
   @apply relative block h-[54px] lg:h-[56px];
-  background: url("./marks/foot.png") 5px calc(100% - 3px) / 300px 7px repeat-x;
+  background: var(--mark-foot) 5px calc(100% - 3px) / 300px 7px repeat-x;
 }
 .field::before,
 .slip::before {
@@ -315,14 +331,14 @@ a:hover > .opens,
   position: absolute;
   inset: 0;
   border: 16px solid transparent;
-  border-image: url("./marks/ring.png") 48 / 16px / 3px stretch;
+  border-image: var(--mark-ring) 48 / 16px / 3px stretch;
   pointer-events: none;
 }
 .field[data-wrong] {
   background: none;
 }
 .field[data-wrong]::before {
-  border-image-source: url("./marks/wrong.png");
+  border-image-source: var(--mark-wrong);
 }
 .field input {
   @apply absolute inset-0 h-full w-full bg-transparent pl-[18px] font-semibold placeholder:font-normal placeholder:text-soft;
@@ -331,9 +347,18 @@ a:hover > .opens,
   outline: none;
 }
 
-/* A small slip of paper beside what is pointed at */
+/* Lies over a drawing that can be pointed at. A finger that goes up or down still moves the page. */
+.pointing {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The small slip of paper that says what is pointed at */
 .slip {
-  @apply absolute z-20 whitespace-nowrap bg-paper px-[15px] py-2 text-[15px] leading-[1.45];
+  @apply absolute z-20 whitespace-nowrap rounded-[7px] bg-paper px-[15px] py-2 text-[15px] leading-[1.45];
   pointer-events: none;
 }
 
@@ -351,7 +376,7 @@ a:hover > .opens,
 }
 .ring-focus:focus-visible::after,
 .field:has(input:focus)::after {
-  border-image: url("./marks/ring.png") 48 / 16px / 3px stretch;
+  border-image: var(--mark-ring) 48 / 16px / 3px stretch;
 }
 
 /* Fingers need more room than the words take */
@@ -366,15 +391,15 @@ a:hover > .opens,
 /* ---- Lines and lists */
 
 .rule {
-  background: url("./marks/rule.png") 0 0 / 100% 5px no-repeat;
+  background: var(--mark-rule) 0 0 / 100% 5px no-repeat;
 }
 .guide {
-  background: url("./marks/guide.png") 0 0 / 100% 5px no-repeat;
+  background: var(--mark-guide) 0 0 / 100% 5px no-repeat;
 }
 
 .chevrons > li {
   padding-left: 26px;
-  background: url("./marks/chevron.png") 0 calc(0.75em - 7px) / 15px 14px no-repeat;
+  background: var(--mark-chevron) 0 calc(0.75em - 7px) / 15px 14px no-repeat;
 }
 
 /* ---- A post */
@@ -410,7 +435,7 @@ a:hover > .opens,
   @apply font-semibold;
   margin-inline: -2px;
   padding: 0 2px 3px;
-  border-image-source: url("./marks/title.png");
+  border-image-source: var(--mark-title);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -424,7 +449,7 @@ a:hover > .opens,
   padding-left: 26px;
 }
 .post ul > li {
-  background: url("./marks/chevron.png") 0 calc(0.8em - 7px) / 15px 14px no-repeat;
+  background: var(--mark-chevron) 0 calc(0.8em - 7px) / 15px 14px no-repeat;
 }
 .post li + li {
   margin-top: 0.42em;
@@ -514,12 +539,12 @@ a:hover > .opens,
   display: block;
   margin-inline: -4px;
   padding: 14px 4px 15px;
-  background: url("./marks/rule.png") 0 0 / 100% 5px no-repeat;
+  background: var(--mark-rule) 0 0 / 100% 5px no-repeat;
 }
 .post tbody tr:last-child {
   background:
-    url("./marks/rule.png") 0 0 / 100% 5px no-repeat,
-    url("./marks/rule.png") 0 100% / 100% 5px no-repeat;
+    var(--mark-rule) 0 0 / 100% 5px no-repeat,
+    var(--mark-rule) 0 100% / 100% 5px no-repeat;
 }
 .post td:first-child {
   @apply font-bold;
@@ -558,13 +583,13 @@ a:hover > .opens,
     column-gap: 22px;
     margin-inline: -4px;
     padding: 14px 4px 15px;
-    background: url("./marks/rule.png") 0 100% / 100% 5px no-repeat;
+    background: var(--mark-rule) 0 100% / 100% 5px no-repeat;
   }
   .post thead tr {
     padding: 0 4px 14px;
     background:
-      url("./marks/rule.png") 0 100% / 100% 5px no-repeat,
-      url("./marks/rule.png") -30px calc(100% - 3px) / calc(100% + 60px) 5px no-repeat;
+      var(--mark-rule) 0 100% / 100% 5px no-repeat,
+      var(--mark-rule) -30px calc(100% - 3px) / calc(100% + 60px) 5px no-repeat;
   }
   .post th {
     @apply text-[16px] font-bold leading-[1.35];
@@ -616,7 +641,7 @@ a:hover > .opens,
     top: 4px;
     bottom: 4px;
     width: 5px;
-    background: url("./marks/margin.png") 0 0 / 5px 100% no-repeat;
+    background: var(--mark-margin) 0 0 / 5px 100% no-repeat;
   }
 }
 

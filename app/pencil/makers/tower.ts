@@ -11,10 +11,11 @@
  * course and go on later, as it does beside a post that is being read.
  */
 import { clamp, cloud, ease } from "../field";
+import { BLUE } from "../leads";
 import { smallStones } from "../masonry";
 import { radiusAt, RISE, risenAt, type TowerPlan } from "../measure";
 import type { Box } from "../shape";
-import { BLUE, Sheet } from "../sheet";
+import { Sheet } from "../sheet";
 
 const LONG = [11, 19] as const;
 

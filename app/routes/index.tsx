@@ -18,6 +18,7 @@ import { sum } from "~/lib/activity";
 import { readHome } from "~/lib/content";
 import { seo } from "~/lib/seo";
 import { defaultTitle, homeDescription } from "~/lib/site";
+import { partsOf } from "~/lib/wall";
 
 export const Route = createFileRoute("/")({
   loader: () => readHome(),
@@ -30,17 +31,18 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { today, year, posts, poems } = Route.useLoaderData();
   const total = sum(year.counts);
+  const [first, last] = partsOf(total);
   return (
     <>
       <main id="page">
-        <Opening total={total} />
+        <Opening year={year} part={first} total={total} />
         <Hello today={today} />
         <SixProjects />
         <EightBirds />
         <SevenJobs today={today} />
         <Words posts={posts} poems={poems} />
       </main>
-      <End total={total} />
+      <End year={year} part={last} />
     </>
   );
 }

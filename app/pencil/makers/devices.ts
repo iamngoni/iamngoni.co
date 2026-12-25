@@ -10,7 +10,7 @@
  * the running app; these are only drawn around it.
  */
 import { box, either, outline, without, type Box } from "../shape";
-import { type Sheet } from "../sheet";
+import type { Sheet } from "../sheet";
 import { meadow } from "../stones";
 
 const RAD = Math.PI / 180;

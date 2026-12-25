@@ -10,10 +10,11 @@
  * page, and the narrow one that is laid along the top of a phone while a post is read.
  */
 import { clamp } from "../field";
+import { BLUE } from "../leads";
 import { rim, smallStones } from "../masonry";
 import { Random } from "../random";
 import type { Box } from "../shape";
-import { BLUE, type Sheet } from "../sheet";
+import type { Sheet } from "../sheet";
 import { meadow, ring } from "../stones";
 
 export interface GroundStyle {

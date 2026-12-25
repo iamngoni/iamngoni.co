@@ -11,9 +11,10 @@
  * blue guide lines. Its paper is 1440 wide and 900 high; the wall goes on to the right for wide screens.
  */
 import { between, clamp, cloud, ease, type Field } from "../field";
+import { BLUE } from "../leads";
 import { Drift } from "../random";
 import { outline } from "../shape";
-import { BLUE, Sheet } from "../sheet";
+import { Sheet } from "../sheet";
 import {
   course,
   drawStones,
@@ -42,9 +43,6 @@ const ZIG = 0.56;
 const HALF = (BAND[1] - BAND[0]) / 2;
 /** Every course ends a little further back than the one below it. */
 const SLOPE = 0.92;
-
-/** How many stones there is room for, a few less than the wall really has. */
-export const CLOSING_ROOM = 8600;
 
 export function makeClosing(laid: number, seed = 12): StoneDrawing {
   const wall = new Sheet(seed);

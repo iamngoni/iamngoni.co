@@ -13,7 +13,7 @@
  */
 import { clamp } from "./field";
 import { Random } from "./random";
-import { POINT_BYTES, WIDTH_STEPS, type PackedStrokes } from "./sheet";
+import { POINT_BYTES, WIDTH_STEPS, type PackedStrokes } from "./strokes";
 
 /** Soft graphite, and the light blue of a draughtsman's guide lines. */
 export const GRAPHITE = [38, 38, 42] as const;

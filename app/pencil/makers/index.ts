@@ -10,15 +10,19 @@
  * worker and on the main thread. All places are measured from the top left corner of the element that
  * the part belongs to, in units of the page.
  */
+import type { PlanShape, Wall } from "../enclosure";
+import { fileOf, read } from "../files";
+import { BLUE } from "../leads";
 import { fillAround, mark, slab, trace, type SlabStyle } from "../masonry";
-import { layPoem, type PoemMeasure, type TowerPlan } from "../measure";
-import { holds, outline, type Box } from "../shape";
+import { layPoem, WEEK, type PoemMeasure, type TowerPlan } from "../measure";
 import type { PictureFile } from "../picture";
-import { BLUE, Sheet, type PackedStrokes, type Placement } from "../sheet";
+import { holds, outline, type Box } from "../shape";
+import { Sheet, type Placement } from "../sheet";
 import { aloe, ring, type Stones } from "../stones";
+import type { PackedStrokes } from "../strokes";
 import { drawApp } from "./app";
 import { drawBird, drawFeather, emptyPillar, perchedBird } from "./birds";
-import { drawChevrons, drawWeek, WEEK } from "./chevrons";
+import { drawChevrons, drawWeek } from "./chevrons";
 import { makeClosing } from "./closing";
 import { cornerOf, drawHandset, drawLaptop, drawWindow } from "./devices";
 import { drawEagle, type EaglePose } from "./eagle";
@@ -44,9 +48,9 @@ import {
   type Breach,
   type Doorway,
 } from "./places";
-import { drawPlan, drawWall, type PlanShape, type PlanStyle, type Wall } from "./plan";
-import { drawPortrait, type PortraitFile } from "./portrait";
+import { drawPlan, drawWall, type PlanStyle } from "./plan";
 import { drawPoemLine, drawPoemRest, drawPoemStones, drawPoemWall } from "./poem";
+import { drawPortrait, type PortraitFile } from "./portrait";
 import { drawRest, drawTower } from "./tower";
 
 /** How a big drawing is made to fit: its size, how thick its lines get, and where it begins. */
@@ -125,20 +129,9 @@ export interface Made {
   unable?: boolean;
 }
 
-const files = new Map<string, unknown>();
-/** What `prepare` has read. */
-function fileOf<T>(address: string): T {
-  const file = files.get(address);
-  if (!file) throw new Error(`${address} was not read before drawing`);
-  return file as T;
-}
-
-/** Reads the file that a part is drawn from, if it has one. It is kept for the next time. */
+/** Reads the file that a part is drawn from, if it has one. */
 export async function prepare({ options }: Job): Promise<void> {
-  if (!("file" in options) || files.has(options.file)) return;
-  const answer = await fetch(options.file);
-  if (!answer.ok) throw new Error(`${options.file} answered ${answer.status}`);
-  files.set(options.file, await answer.json());
+  if ("file" in options) await read(options.file);
 }
 
 const scenes = new Map<string, StoneDrawing>();

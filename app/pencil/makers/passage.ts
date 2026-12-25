@@ -10,8 +10,9 @@
  * posts and the poems of the home page. Its paper is 400 wide and 600 high.
  */
 import { between, clamp, cloud, ease, type Field } from "../field";
+import { BLUE } from "../leads";
 import { Drift } from "../random";
-import { BLUE, Sheet } from "../sheet";
+import { Sheet } from "../sheet";
 import { course, drawStones, stone, Stones, View } from "../stones";
 
 export const PASSAGE = [400, 600] as const;

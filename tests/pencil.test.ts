@@ -9,16 +9,16 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { FIRST_STONES } from "../app/lib/activity";
+import { FIRST_STONES, LAST_STONES } from "../app/lib/wall";
 import { between, clamp, ease } from "../app/pencil/field";
 import { buffersOf, make, prepare, type Job, type Parts } from "../app/pencil/makers/index";
 import { makeClosing } from "../app/pencil/makers/closing";
 import { makeOpening } from "../app/pencil/makers/opening";
-import { monthAngle, planPoint, RINGS, wallAt, type PlanShape } from "../app/pencil/makers/plan";
+import { monthAngle, planPoint, RINGS, wallAt, type PlanShape } from "../app/pencil/enclosure";
 import { doneAt, fitPoem, layPoem, lineDoneAt, radiusAt, risenAt } from "../app/pencil/measure";
 import { Random } from "../app/pencil/random";
 import { both, box, either, holds, outline, without } from "../app/pencil/shape";
-import { POINT_BYTES } from "../app/pencil/sheet";
+import { POINT_BYTES } from "../app/pencil/strokes";
 import { fc } from "./pinned";
 
 const real = (min: number, max: number) => fc.double({ min, max, noNaN: true });
@@ -138,6 +138,12 @@ test("the last wall lays exactly the stones that are left, and they never move",
   for (let i = 0; i < some.count; i += 97) assert.deepEqual([...some.middle(i)], [...more.middle(i)]);
 });
 
+test("the last wall has room for as many as the page counts on, and all of them can be seen", () => {
+  const { stones } = makeClosing(LAST_STONES);
+  assert.equal(stones.count, LAST_STONES);
+  for (let i = 0; i < stones.count; i++) assert.ok(stones.middle(i)[0] < 1440);
+});
+
 /** Reads the files of the site from the disk, as the browser gets them over the network. */
 const files = new URL("../app/pencil/", import.meta.url);
 globalThis.fetch = async (address) => new Response(readFileSync(new URL(String(address), files)));
@@ -221,10 +227,37 @@ test("a letter that the pencil does not know is left to the page", () => {
   assert.equal(make({ part: "letters", options: { size: 40, rows, look: "plain", past: [9, 9] }, width: 60, height: 60, seed: 1 }).unable, true);
 });
 
-test("a file that is not there is told, not drawn", async () => {
+const portrait = (file: string) =>
+  prepare({ part: "portrait", options: { file, scale: 1, x: 0, y: 0 }, width: 9, height: 9, seed: 1 });
+
+/** Lets everything happen that is due, a few pauses long. */
+async function wait(timers: { tick: (ms: number) => void }) {
+  for (let i = 0; i < 6; i++) {
+    await new Promise((done) => setImmediate(done));
+    timers.tick(5000);
+  }
+}
+
+test("a file is asked for again when the connection breaks, and then kept", async ({ mock }) => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  let asked = 0;
+  globalThis.fetch = async () => {
+    asked += 1;
+    if (asked < 3) throw new TypeError("Failed to fetch");
+    return new Response("{}");
+  };
+  const reading = portrait("late.json");
+  await wait(mock.timers);
+  await reading;
+  assert.equal(asked, 3);
+  await portrait("late.json");
+  assert.equal(asked, 3);
+});
+
+test("a file that is not there is told, not drawn", async ({ mock }) => {
+  mock.timers.enable({ apis: ["setTimeout"] });
   globalThis.fetch = async () => new Response("", { status: 404 });
-  await assert.rejects(
-    prepare({ part: "portrait", options: { file: "nobody.json", scale: 1, x: 0, y: 0 }, width: 9, height: 9, seed: 1 }),
-    /nobody\.json answered 404/,
-  );
+  const told = assert.rejects(portrait("nobody.json"), /nobody\.json answered 404/);
+  await wait(mock.timers);
+  await told;
 });

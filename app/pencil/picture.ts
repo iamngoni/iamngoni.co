@@ -11,7 +11,8 @@
  * by the design's scripts (portrait_for_site.py and apps_for_site.py).
  */
 import { clamp, type Field } from "./field";
-import type { Lead, Sheet } from "./sheet";
+import type { Lead } from "./leads";
+import type { Sheet } from "./sheet";
 
 /** Lead, wobble, rise, fall, least, over, step and duration of a line. */
 type Style = readonly number[];

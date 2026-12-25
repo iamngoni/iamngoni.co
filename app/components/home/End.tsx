@@ -6,14 +6,16 @@
 //  Copyright (c) 2026 Codecraft Solutions.
 //
 /** The wall goes on with the rest of the year, and then only as an idea in blue. An eagle flies off. */
-import { FIRST_STONES } from "~/lib/activity";
+import type { Year } from "~/lib/activity";
+import type { Part } from "~/lib/wall";
 import type { Place } from "~/pencil/stage";
-import { Art, Drawing } from "../pencil/Drawing";
+import { Drawing } from "../pencil/Drawing";
 import { Title } from "../pencil/Title";
 import { Contact } from "../shell/Contact";
+import { YearWall } from "./YearWall";
 
-export function End({ total }: { total: number }) {
-  const laid = Math.max(0, total - FIRST_STONES);
+export function End({ year, part }: { year: Year; part: Part }) {
+  const laid = part.stones;
   const scene = ({ width }: Place) => {
     if (width >= 900) {
       const scale = width < 1440 ? width / 1440 : Math.max(1, width / 2000);
@@ -29,16 +31,17 @@ export function End({ total }: { total: number }) {
   };
   return (
     <Drawing as="footer" className="px-edge pb-[52px] pt-20 lg:pt-[calc(120*var(--u))]" aria-labelledby="end">
-      <div className="relative">
-        <Art
+      <div className="relative h-[calc(560*var(--p))] pt-2 lg:h-[calc(832*var(--scene))] lg:pt-[calc(42*var(--u))]">
+        <YearWall
+          year={year}
+          part={part}
+          scene={scene}
+          lasts={3}
+          also={[{ part: "eagle", options: eagle, from: 2.4, lasts: 0.8 }]}
           className="absolute -inset-x-edge top-0 h-[calc(580*var(--p))] lg:h-[calc(840*var(--scene))]"
           label="A pencil drawing of the great wall. It is finished on the left; to the right it goes on as an outline in blue."
-          pieces={[
-            { part: "scene", options: scene, from: 0.2, lasts: 3 },
-            { part: "eagle", options: eagle, from: 2.4, lasts: 0.8 },
-          ]}
         />
-        <div className="relative h-[calc(560*var(--p))] pt-2 lg:h-[calc(832*var(--scene))] lg:pt-[calc(42*var(--u))]">
+        <div className="relative w-fit">
           <Title id="end" big={76} small={38} look="dark" lasts={0.8} className="lg:!leading-[1.13]">
             {[{ text: "Building the future," }, { text: "one commit at a time", from: 0.4 }]}
           </Title>

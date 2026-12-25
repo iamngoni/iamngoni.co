@@ -11,7 +11,7 @@
  * show the same.
  */
 import list from "../../content/jobs.json";
-import type { PlanShape, Wall } from "../pencil/makers/plan";
+import type { PlanShape, Wall } from "../pencil/enclosure";
 
 export interface Job {
   id: string;

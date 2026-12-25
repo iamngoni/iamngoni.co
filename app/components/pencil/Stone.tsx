@@ -7,9 +7,9 @@
 //
 /** A stone of a wall with words on it. When it can be pressed, blue strokes fill it under the pointer. */
 import { useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { BLUE } from "~/pencil/sheet";
-import { wordsIn } from "~/pencil/type";
+import { BLUE } from "~/pencil/leads";
 import type { Place } from "~/pencil/stage";
+import { wordsIn } from "~/pencil/type";
 import { usePiece } from "./Drawing";
 
 export interface StoneLook {
