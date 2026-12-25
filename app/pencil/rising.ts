@@ -204,6 +204,8 @@ export class Rising {
     this.canvas = canvas;
     this.plan = plan;
     this.done = done;
+    // Where the graphics card is taken away the plan is simply there
+    canvas.addEventListener("webglcontextlost", () => this.end(), { signal: this.ends.signal });
     void this.begin().catch(() => this.end());
   }
 

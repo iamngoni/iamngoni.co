@@ -150,6 +150,8 @@ export class Walk {
     const failed = () => {
       if (!this.ends.signal.aborted) fails();
     };
+    // The graphics card may be taken away later as well, above all on a phone
+    canvas.addEventListener("webglcontextlost", failed, { signal: this.ends.signal });
     void this.begin().then((begun) => begun || failed(), failed);
   }
 
