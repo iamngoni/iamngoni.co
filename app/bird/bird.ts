@@ -27,7 +27,7 @@ const INSTEAD: Partial<Record<Frame, Frame>> = {
 };
 
 /** How high it is when it sits. */
-const sizeFor = (wide: number) => (wide >= 1200 ? 84 : wide >= 900 ? 76 : wide >= 600 ? 66 : 56);
+const sizeFor = (wide: number) => (wide >= 1200 ? 84 : wide >= 600 ? 64 : 56);
 
 /** On the place with the number `sits`. `until` is the moment at which its pose changes again. */
 interface Sitting {

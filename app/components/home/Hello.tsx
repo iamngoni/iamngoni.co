@@ -39,7 +39,7 @@ export function Hello({ today }: { today: string }) {
           TypeScript — designing systems that are scalable, reliable, and intentionally engineered.
         </p>
         <ul className="relative mt-9 flex flex-wrap lg:mt-[50px]" aria-label="What I build with">
-          <li aria-hidden="true" className="absolute right-[7%] top-0">
+          <li aria-hidden="true" className="absolute right-[7%] top-0 sm:-right-4 sm:bottom-0 sm:top-auto lg:-right-9">
             <Perch />
           </li>
           {BUILT_WITH.map((name, i) => (

@@ -124,7 +124,11 @@ function Stand({ product, alone, right, second }: StandProps) {
           seed={130 + 10 * number + 3 * i}
           className={`relative ${sizeOf(product, alone)}`}
         >
-          {i === screens.length - 1 && <Perch className={phone ? "left-[80%] top-[-1.9%]" : "left-[90%] top-[-3.5%]"} />}
+          {i === screens.length - 1 && (
+            <Perch
+              className={`left-[97%] max-[339px]:hidden xl:left-[88%] ${phone ? "top-[-1.9%]" : "top-[-3.5%]"} ${second ? "lg:max-xl:hidden" : ""}`}
+            />
+          )}
         </Shown>
       ))}
     </Link>

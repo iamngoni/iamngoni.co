@@ -61,7 +61,7 @@ export function Birds({ apps, className = "", room = "", from = 0, perch }: Bird
               ]}
             >
               {perch && HEADS[i] && (
-                <Perch style={{ left: "50%", bottom: `min(${HEADS[i]}px, ${(100 * HEADS[i]) / HIGH}%)` }} />
+                <Perch className="max-[339px]:hidden" style={{ left: "50%", bottom: `min(${HEADS[i]}px, ${(100 * HEADS[i]) / HIGH}%)` }} />
               )}
             </Art>
             <span className="mt-3 block px-2 text-[13px] font-semibold leading-[1.38] [text-wrap:balance] max-[399px]:px-0 max-[359px]:text-[11.5px] sm:px-0 lg:mt-[26px] lg:text-[16px]">
