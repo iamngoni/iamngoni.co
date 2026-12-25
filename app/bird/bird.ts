@@ -26,8 +26,8 @@ const INSTEAD: Partial<Record<Frame, Frame>> = {
   turn0: "glide0", turn1: "glide0", turn2: "glide0", flare0: "beat0", flare1: "flare0", flare2: "flare1",
 };
 
-/** How high it is when it sits. */
-const sizeFor = (wide: number) => (wide >= 1200 ? 84 : wide >= 600 ? 64 : 56);
+/** How high it is when it sits. Between 900 and 1000 there is little room between the tower and the menu. */
+const sizeFor = (wide: number) => (wide >= 1200 ? 84 : wide >= 1000 ? 64 : wide >= 900 ? 54 : wide >= 600 ? 64 : 56);
 
 /** On the place with the number `sits`. `until` is the moment at which its pose changes again. */
 interface Sitting {

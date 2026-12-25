@@ -126,7 +126,7 @@ function Stand({ product, alone, right, second }: StandProps) {
         >
           {i === screens.length - 1 && (
             <Perch
-              className={`left-[97%] max-[339px]:hidden xl:left-[88%] ${phone ? "top-[-1.9%]" : "top-[-3.5%]"} ${second ? "lg:max-xl:hidden" : ""}`}
+              className={`left-[97%] max-[339px]:hidden max-sm:left-[99%] xl:left-[88%] ${phone ? "top-[-1.9%]" : "top-[-3.5%]"} ${second ? "lg:max-xl:hidden" : ""}`}
             />
           )}
         </Shown>

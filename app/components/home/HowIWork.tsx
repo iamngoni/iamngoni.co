@@ -86,7 +86,7 @@ const PERCHES = [
   "right-[14%] xl:right-7",
   "right-[36%] xl:right-7",
   "right-[16%] xl:hidden",
-  "right-[40%] xl:right-7",
+  "right-[40%] xl:right-4",
 ];
 
 /** How far each stone is moved to the right, so that no two joints are in one line. */

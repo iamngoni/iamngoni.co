@@ -182,7 +182,7 @@ export function JobsPlan(props: PlanProps) {
       >
         Today
       </span>
-      {flat && <Perch className="-ml-3" style={share([tower.x, tower.y])} />}
+      {flat && <Perch className="-ml-3 lg:-ml-6" style={share([tower.x, tower.y])} />}
       {children}
     </div>
   );
