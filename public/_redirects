@@ -1,3 +1,4 @@
 /poetry/mothers /thoughts/trust-on-loan 301
-/poetry/:slug /thoughts/:slug 301
 /poetry /thoughts 301
+/poetry/ /thoughts 301
+/poetry/:slug /thoughts/:slug 301

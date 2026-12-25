@@ -7,7 +7,7 @@
 //
 /** How big a name can be written, so that it fits into its place in one line or two. */
 
-const NARROW = /[ijltfr.,:;'’!|\-\s]/;
+const NARROW = /[Iijltfr.,:;'’!|\-\s]/;
 const WIDE = /[mwMW]/;
 const CAPITAL = /[A-Z#]/;
 
