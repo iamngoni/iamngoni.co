@@ -159,7 +159,7 @@ function Stand({ product, alone, right, second }: StandProps) {
           does={`open ${title}`}
         />
         {/* On the grass in front of the wall */}
-        <Perch kind="low" className={`bottom-[22px] lg:bottom-[30px] ${number % 2 ? "left-[24%]" : "right-[24%]"}`} />
+        <Perch className={`bottom-[22px] lg:bottom-[30px] ${number % 2 ? "left-[24%]" : "right-[24%]"}`} kind="low" />
       </div>
     </article>
   );

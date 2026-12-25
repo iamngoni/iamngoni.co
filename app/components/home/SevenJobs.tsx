@@ -56,6 +56,7 @@ export function SevenJobs({ today }: { today: string }) {
         today={today}
         picked={wide ? pointed : inside}
         words="[data-word]"
+        rises
         label="A plan of the Great Enclosure at Great Zimbabwe, where each of the seven walls is one job."
         className="mx-auto mt-8 w-[min(88.3vw,480px)] lg:col-start-1 lg:row-start-1 lg:-ml-[calc(36*var(--u))] lg:mt-0 lg:w-[calc(811*var(--u))]"
         onPoint={point}

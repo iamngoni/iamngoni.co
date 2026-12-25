@@ -14,7 +14,11 @@
 import { GRAPHITE, SKY, TOOTH_SIZE, type Lay } from "./lead";
 import { POINT_BYTES, type PackedStrokes } from "./strokes";
 
-const VERTEX = `#version 300 es
+/**
+ * Turns two neighbouring points of a stroke into a piece of a line. `place` is a function in the language of
+ * the graphics card: where a point is in the picture, how deep in it, and 1 when it can be seen.
+ */
+export const vertexOf = (place: string) => `#version 300 es
 precision highp float;
 layout(location=0) in vec2 before;
 layout(location=1) in vec3 start;
@@ -23,13 +27,15 @@ layout(location=3) in vec3 stop;
 layout(location=4) in vec4 stopLead;
 layout(location=5) in vec2 after;
 uniform float ratio;
-uniform vec2 shift;
 uniform vec2 origin;
 uniform vec2 size;
 out vec2 spot;            // distance from the line, distance along it
 flat out vec4 press;      // half width and pressure at both ends
 flat out vec4 way;        // length, start, end, blue or not
 flat out vec2 tips;       // 1 where the stroke begins or ends here
+
+float blue;
+${place}
 
 vec2 across(vec2 d) { return vec2(-d.y, d.x); }
 vec2 joint(vec2 n, vec2 other) {
@@ -43,9 +49,11 @@ vec2 joint(vec2 n, vec2 other) {
 void main() {
   int startPlace = int(startLead.a * 255. + .5);
   int stopPlace = int(stopLead.a * 255. + .5);
-  if ((startPlace & 2) != 0) { gl_Position = vec4(2., 2., 2., 1.); spot = vec2(0.); press = way = vec4(0.); tips = vec2(0.); return; }
+  blue = startLead.b;
+  vec4 from = place(start.xy), to = place(stop.xy);
+  if ((startPlace & 2) != 0 || from.w * to.w < .5) { gl_Position = vec4(2., 2., 2., 1.); spot = vec2(0.); press = way = vec4(0.); tips = vec2(0.); return; }
 
-  vec2 a = (start.xy + shift) * ratio, b = (stop.xy + shift) * ratio, d = b - a;
+  vec2 a = from.xy, b = to.xy, d = b - a;
   float len = length(d);
   d = len > 1e-4 ? d / len : vec2(1., 0.);
   vec2 n = across(d);
@@ -57,19 +65,22 @@ void main() {
   if (gl_VertexID < 2) {
     float w = half_.x + 1.1;
     if (tips.x > .5) { p = a - d * w + n * side * w; spot = vec2(side * w, -w); }
-    else { p = a + joint(n, a - (before + shift) * ratio) * side * w; spot = vec2(side * w, 0.); }
+    else { p = a + joint(n, a - place(before).xy) * side * w; spot = vec2(side * w, 0.); }
   } else {
     float w = half_.y + 1.1;
     if (tips.y > .5) { p = b + d * w + n * side * w; spot = vec2(side * w, len + w); }
-    else { p = b + joint(n, (after + shift) * ratio - b) * side * w; spot = vec2(side * w, len); }
+    else { p = b + joint(n, place(after).xy - b) * side * w; spot = vec2(side * w, len); }
   }
   press = vec4(half_, startLead.g, stopLead.g);
   way = vec4(len, start.z, stop.z, startLead.b);
   vec2 clip = (p - origin) / size * 2. - 1.;
-  gl_Position = vec4(clip.x, -clip.y, 0., 1.);
+  gl_Position = vec4(clip.x, -clip.y, gl_VertexID < 2 ? from.z : to.z, 1.);
 }`;
 
-const FRAGMENT = `#version 300 es
+/** Flat on the paper. */
+const VERTEX = vertexOf("uniform vec2 shift;\nvec4 place(vec2 p) { return vec4((p + shift) * ratio, 0., 1.); }");
+
+export const FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 spot;
 flat in vec4 press;

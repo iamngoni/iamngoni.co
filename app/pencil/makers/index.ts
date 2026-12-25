@@ -37,6 +37,7 @@ import {
   type GroundStyle,
   type PathPlan,
 } from "./ground";
+import { drawFaces } from "./faces";
 import { canWrite, drawLetters, type Lettering } from "./letters";
 import { makeOpening, type StoneDrawing } from "./opening";
 import { drawMachine, type Machine } from "./machines";
@@ -92,6 +93,8 @@ export interface Parts {
   /** One drawing of the living bird, with its middle at 0. `size` is its height when it sits. */
   living: { frame: Frame; size: number };
   plan: PlanStyle & { shape: PlanShape; walls: Wall[] };
+  /** The sides of all walls, rolled out flat. */
+  faces: { shape: PlanShape; walls: Wall[]; high: number };
   wall: { shape: PlanShape; wall: Wall; stone?: number };
   passage: Fit;
   portrait: { file: string; scale: number; x: number; y: number };
@@ -251,6 +254,7 @@ const MAKERS: { [K in PartName]: Maker<K> } = {
       : drawPerched(sheet, { x: 0, y: FEET * size, size, ...pose.sits });
   },
   plan: (sheet, { shape, walls, ...style }) => drawPlan(sheet, shape, walls, style),
+  faces: (sheet, { shape, walls, high }) => drawFaces(sheet, shape, walls, high),
   wall: (sheet, { shape, wall, stone }) => drawWall(sheet, shape, wall, { stone, lead: BLUE }),
   passage: (sheet, { scale, thin, x, y }, { width, height }) =>
     sheet.join(makePassage(), { scale, thin, x, y, within: [-8, -8, width + 8, height + 8] }),

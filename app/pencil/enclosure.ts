@@ -30,7 +30,7 @@ export interface PlanShape {
 
 /** Where the tower stands (degrees from north, clockwise), and how far round the time goes. */
 export const START = 150;
-const TURN = 334;
+export const TURN = 334;
 /** The outer face and the thickness of the three rings. */
 export const RINGS = [
   [1, 0.066],

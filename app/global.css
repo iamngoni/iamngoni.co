@@ -182,6 +182,14 @@
   }
 }
 
+/* What is written on a plan comes when its walls stand, see JobsPlan. For the keyboard it is there at once. */
+.plan > :not(canvas, [role="img"]) {
+  transition: opacity 0.4s;
+}
+.plan[data-rising]:not(:focus-within) > :not(canvas, [role="img"]) {
+  opacity: 0;
+}
+
 /* ---- What can be pressed */
 
 /* The lines are drawn once and long. Their ends stay as they are, and as much of the middle as fits is between them. */

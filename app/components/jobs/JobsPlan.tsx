@@ -10,9 +10,10 @@
  * it is placed in shares of that square, so it stays in its place at every size. The walls answer to
  * the pointer; the names of the jobs, which every page has beside them, do the same for the keyboard.
  */
-import { useMemo, useRef, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { planOf } from "~/lib/jobs";
 import { monthAngle, planPoint, planTower, wallAt, type PlanShape } from "~/pencil/enclosure";
+import type { Rising } from "~/pencil/rising";
 import type { Place } from "~/pencil/stage";
 import { Art } from "../pencil/Drawing";
 import { Perch } from "../pencil/Perch";
@@ -38,6 +39,8 @@ interface PlanProps {
   /** What the guide lines keep clear of. */
   words?: string;
   className?: string;
+  /** Its walls rise from the ground while the page is scrolled, and then we look down on them. */
+  rises?: boolean;
   label: string;
   /** Tells which wall the pointer is on, and which one was pressed. */
   onPoint: (job: number | undefined) => void;
@@ -46,24 +49,66 @@ interface PlanProps {
 }
 
 export function JobsPlan(props: PlanProps) {
-  const { today, picked, from = 1.6, stone = 1, words, className = "", label, onPoint, onPress, children } = props;
+  const { today, picked, from = 1.6, stone = 1, words, className = "", rises, label, onPoint, onPress, children } = props;
   const square = useRef<HTMLDivElement>(null);
   /** Not every browser says with a click that it was a finger. */
   const touched = useRef(false);
   const { months, walls, years } = useMemo(() => planOf(today), [today]);
+  const [flat, setFlat] = useState(!rises);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const unit = shapeIn(1, months);
   const tower = planTower(unit);
+  const styleOf = (at: HTMLElement, boxOf: Place["boxOf"]) => ({
+    years: years.map(({ month }) => month),
+    stone,
+    words: words ? [...at.querySelectorAll(words)].map((word) => boxOf(word)) : [],
+  });
   const options = ({ element, width, boxOf }: Place) => ({
     shape: shapeIn(width, months),
     walls,
-    years: years.map(({ month }) => month),
-    stone,
-    words: words ? [...(element.parentElement?.querySelectorAll(words) ?? [])].map((word) => boxOf(word)) : [],
+    ...styleOf(element.parentElement!, boxOf),
   });
+
+  useEffect(() => {
+    const [at, on] = [square.current, canvas.current];
+    if (!at || !on) return;
+    const { width, left, top } = at.getBoundingClientRect();
+    const boxOf: Place["boxOf"] = (other) => {
+      const box = other.getBoundingClientRect();
+      return [box.left - left, box.top - top, box.right - left, box.bottom - top];
+    };
+    const lie = () => setFlat(true);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      lie();
+      return;
+    }
+    at.setAttribute("data-rising", "");
+    let rising: Rising | undefined;
+    let gone = false;
+    const plan = { shape: shapeIn(width, months), walls, style: styleOf(at, boxOf), seed: 1 };
+    void import("~/pencil/rising").then(({ Rising }) => {
+      if (!gone) rising = new Rising(at, on, plan, lie);
+    }, lie);
+    // With another width everything stands somewhere else: then it is only the plan
+    const watch = new ResizeObserver(() => {
+      if (Math.abs(at.clientWidth - width) > 1) lie();
+    });
+    watch.observe(at);
+    const faded = () => rising?.stop();
+    on.addEventListener("transitionend", faded);
+    return () => {
+      gone = true;
+      watch.disconnect();
+      on.removeEventListener("transitionend", faded);
+      rising?.stop();
+    };
+    // It rises once: whatever changes later belongs to the plan
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /** The wall under the pointer. Names have their own answer. */
   const under = ({ target, clientX, clientY }: MouseEvent) => {
-    if (!square.current || (target as Element).closest("a")) return undefined;
+    if (!flat || !square.current || (target as Element).closest("a")) return undefined;
     const box = square.current.getBoundingClientRect();
     const reach = touched.current ? 0.075 : undefined;
     const wall = wallAt(shapeIn(box.width, months), walls, clientX - box.left, clientY - box.top, reach);
@@ -73,7 +118,7 @@ export function JobsPlan(props: PlanProps) {
   return (
     <div
       ref={square}
-      className={`relative aspect-square ${className}`}
+      className={`plan relative aspect-square ${className}`}
       onPointerDown={({ pointerType }) => {
         touched.current = pointerType === "touch";
       }}
@@ -93,16 +138,33 @@ export function JobsPlan(props: PlanProps) {
         className="absolute inset-0"
         label={label}
         pieces={[
-          { part: "plan", options, lasts: 2.6 },
-          picked !== undefined && {
+          flat && {
+            part: "plan",
+            options,
+            lasts: rises ? 0.01 : 2.6,
+            onDone: () => {
+              square.current?.removeAttribute("data-rising");
+              canvas.current?.setAttribute("data-gone", "");
+            },
+          },
+          flat && picked !== undefined && {
             part: "wall",
             layer: "over",
-            from,
+            from: rises ? 0.3 : from,
             lasts: 0.45,
             options: ({ width }) => ({ shape: shapeIn(width, months), wall: walls[picked], stone }),
           },
         ]}
       />
+      {rises && (
+        <canvas
+          ref={canvas}
+          aria-hidden="true"
+          width={0}
+          height={0}
+          className="pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300 data-[gone]:opacity-0"
+        />
+      )}
       {years.map(({ year, month }) => (
         <span
           key={year}
@@ -120,7 +182,7 @@ export function JobsPlan(props: PlanProps) {
       >
         Today
       </span>
-      <Perch className="-ml-3" style={share([tower.x, tower.y])} />
+      {flat && <Perch className="-ml-3" style={share([tower.x, tower.y])} />}
       {children}
     </div>
   );

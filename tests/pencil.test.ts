@@ -272,6 +272,7 @@ const EXAMPLES: { [K in keyof Parts]: Parts[K] } = {
   living: { frame: "glide0", size: 84 },
   eagle: { x: 200, y: 200, size: 120 },
   plan: { shape: plan, walls: [wall, { from: 20, to: 76, ring: 1 }], years: [4, 16, 28] },
+  faces: { shape: plan, walls: [wall], high: 60 },
   wall: { shape: plan, wall },
   passage: { scale: 0.8, x: 0, y: 0 },
   portrait: { file: "portrait.json", scale: 0.5, x: 0, y: 0 },

@@ -13,7 +13,7 @@
  * far away give their memory back and are drawn again, at once, before they return.
  */
 import { rub } from "./lead";
-import type { Job, PartName, Parts } from "./makers/index";
+import type { Job, Made, PartName, Parts } from "./makers/index";
 import { builtAt } from "./measure";
 import { Pencil, type Ink } from "./renderer";
 import type { Box } from "./shape";
@@ -312,6 +312,12 @@ class Stage {
 
   drop(ink: Ink): void {
     this.pencil?.drop(ink);
+  }
+
+  /** The strokes of a part and the paper they go on, for whoever draws them in another way. */
+  async strokesOf(job: Job): Promise<{ made: Made; paper: Uint8Array } | null> {
+    await this.ready;
+    return this.paper && this.pencil ? { made: await this.studio.made(job), paper: this.paper } : null;
   }
 
   /** One drawing as a picture of its own, cut out of paper. Gives null when there is no pencil for it. */
