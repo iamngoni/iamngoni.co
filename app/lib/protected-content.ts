@@ -1,3 +1,14 @@
+//
+//  iamngoni.dev
+//  protected-content.ts
+//
+//  Created by Ngonidzashe Mangudya on 25/12/2026.
+//  Copyright (c) 2026 Codecraft Solutions.
+//
+/**
+ * Opens a text that is only published in its encrypted form (PBKDF2 and AES-GCM). It runs in the
+ * reader's browser: neither the word nor the text ever reaches the server.
+ */
 export interface ProtectedContent {
   kdf: string;
   iterations: number;
@@ -57,3 +68,6 @@ export async function decryptProtectedContent(
 
   return new TextDecoder().decode(decrypted);
 }
+
+/** Whether opening failed because of the word, and not because this browser cannot do it. */
+export const isWrongWord = (error: unknown) => error instanceof DOMException && error.name === "OperationError";

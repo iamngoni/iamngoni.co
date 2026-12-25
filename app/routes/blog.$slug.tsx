@@ -1,213 +1,86 @@
-import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import {
-  isValidElement,
-  useMemo,
-  useState,
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-} from "react";
-import { ArrowLeft, CalendarDays, Check, Clock3, Copy } from "lucide-react";
-import { getPostComponent, type BlogMdxComponents } from "~/lib/blog-content";
-import { getPostBySlug } from "~/lib/blog";
-import {
-  defaultOgImage,
-  pageTitle,
-  siteName,
-  siteUrl,
-  twitterCreator,
-} from "~/lib/site";
+//
+//  iamngoni.dev
+//  blog.$slug.tsx
+//
+//  Created by Ngonidzashe Mangudya on 25/12/2026.
+//  Copyright (c) 2026 Codecraft Solutions.
+//
+/** One post. A tower grows beside it, or on a phone a narrow wall above it, as far as it is read. */
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRef } from "react";
+import { Drawing } from "~/components/pencil/Drawing";
+import { Title } from "~/components/pencil/Title";
+import { Footer } from "~/components/shell/Footer";
+import { Before } from "~/components/words/Before";
+import { Body } from "~/components/words/Body";
+import { ReadingPath } from "~/components/words/ReadingPath";
+import { ReadingTower } from "~/components/words/ReadingTower";
+import { useReading } from "~/components/words/useReading";
+import { loadBody } from "~/lib/bodies";
+import { readPost } from "~/lib/content";
+import { longDate } from "~/lib/dates";
+import { missing, seo } from "~/lib/seo";
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: ({ params }) => {
-    if (!getPostBySlug(params.slug)) throw notFound();
+  loader: async ({ params }) => {
+    const found = await readPost({ data: params.slug });
+    await loadBody(found.post.path);
+    return found;
   },
-  head: ({ params }) => {
-    const post = getPostBySlug(params.slug);
-    const url = `${siteUrl}/blog/${post?.slug ?? params.slug}`;
-
-    if (!post) {
-      const title = pageTitle("Post not found");
-
-      return {
-        meta: [
-          { title },
-          { name: "description", content: "That blog post could not be found." },
-          { name: "robots", content: "noindex, follow" },
-          { property: "og:url", content: url },
-          { property: "og:title", content: title },
-          { property: "og:description", content: "That blog post could not be found." },
-          { name: "twitter:url", content: url },
-          { name: "twitter:title", content: title },
-          { name: "twitter:description", content: "That blog post could not be found." },
-        ],
-        links: [{ rel: "canonical", href: url }],
-      };
-    }
-
-    const title = pageTitle(post.title);
-    const image = post.image ? `${siteUrl}${post.image}` : defaultOgImage;
-    const meta = [
-      { title },
-      { name: "description", content: post.description },
-      { property: "og:type", content: "article" },
-      { property: "og:url", content: url },
-      { property: "og:title", content: title },
-      { property: "og:description", content: post.description },
-      { property: "og:image", content: image },
-      ...(post.imageWidth && post.imageHeight
-        ? [
-            { property: "og:image:width", content: post.imageWidth },
-            { property: "og:image:height", content: post.imageHeight },
-          ]
-        : []),
-      { property: "og:site_name", content: siteName },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:url", content: url },
-      { name: "twitter:title", content: title },
-      { name: "twitter:description", content: post.description },
-      { name: "twitter:image", content: image },
-      { name: "twitter:creator", content: twitterCreator },
-      ...(post.date
-        ? [{ property: "article:published_time", content: post.date }]
-        : []),
-      ...post.tags.map((tag) => ({ property: "article:tag", content: tag })),
-    ];
-
-    return {
-      meta,
-      links: [{ rel: "canonical", href: url }],
-    };
+  head: ({ loaderData }) => {
+    if (!loaderData) return missing("Post not found");
+    const { slug, title, description, image, date, tags } = loaderData.post;
+    return seo({ title, description, path: `/blog/${slug}`, image, article: { date, tags } });
   },
-  component: BlogPost,
+  component: Page,
 });
 
-const blogMdxComponents: BlogMdxComponents = {
-  pre: BlogCodeBlock,
-};
+function Page() {
+  const { post, before } = Route.useLoaderData();
+  // A new page for every post: nothing is carried over from the one before
+  return <Post key={post.slug} post={post} before={before} />;
+}
 
-function BlogPost() {
-  const { slug } = Route.useParams();
-  const post = getPostBySlug(slug);
-  const PostContent = post ? getPostComponent(post) : undefined;
-
-  if (!post || !PostContent) {
-    return (
-      <main className="min-h-screen bg-portfolio-ivory px-6 py-10 text-portfolio-ink">
-        <div className="mx-auto max-w-3xl">
-          <Link
-            to="/blog"
-            className="mb-12 inline-flex items-center gap-2 text-sm font-mono text-portfolio-soft transition-colors hover:text-portfolio-copper"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Writing
-          </Link>
-          <h1 className="font-display text-5xl">Post not found</h1>
-          <p className="mt-4 text-portfolio-soft">
-            That MDX file does not exist in the blog directory.
-          </p>
-        </div>
-      </main>
-    );
-  }
-
+function Post({ post, before }: ReturnType<typeof Route.useLoaderData>) {
+  const text = useRef<HTMLDivElement>(null);
+  const reading = useReading(text, post);
   return (
-    <main className="relative min-h-screen overflow-hidden bg-portfolio-ivory text-portfolio-ink">
-      <div className="absolute inset-0 bg-portfolio-ivory" />
-      <article className="relative mx-auto max-w-3xl px-6 py-10 lg:py-16">
-        <Link
-          to="/blog"
-          className="mb-12 inline-flex items-center gap-2 text-sm font-mono text-portfolio-soft transition-colors hover:text-portfolio-copper"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Writing
-        </Link>
-
-        <header className="mb-10 border-b border-portfolio-line pb-10">
-          <div className="mb-5 flex flex-wrap items-center gap-3 text-xs font-mono text-portfolio-soft">
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="h-3.5 w-3.5" />
-              {post.formattedDate}
-            </span>
-            <span className="text-portfolio-copper/60">/</span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock3 className="h-3.5 w-3.5" />
-              {post.readingMinutes} min read
-            </span>
+    <>
+      <main id="page">
+        <article className="pt-[69px] lg:pt-0">
+          <ReadingPath post={post} reading={reading} />
+          <div className="px-edge lg:grid lg:grid-cols-[minmax(0,1fr)_208px] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_calc(408*var(--u))]">
+            <div>
+              <Drawing
+                as="header"
+                className="pt-[17px] lg:pt-[max(104px,calc(116*var(--u)))]"
+                bleed={{ top: 0, left: 40, right: 60 }}
+              >
+                <Link to="/blog" activeOptions={{ exact: true }} className="link reach ring-focus text-[17px]">
+                  All notes
+                </Link>
+                <Title
+                  as="h1"
+                  big={72}
+                  small={42}
+                  className="mt-[calc(18*var(--p))] lg:mt-[calc(8*var(--u))] lg:w-[calc(740*var(--u))] lg:!leading-[1.085]"
+                >
+                  {post.title}
+                </Title>
+                <p className="mt-3 text-[16px] text-soft lg:mt-[18px] lg:text-[17px]">
+                  {longDate(post.date)}, {post.minutes} minutes
+                </p>
+              </Drawing>
+              <div ref={text} className="post mt-[27px] max-w-[680px] lg:mt-9">
+                <Body path={post.path} />
+              </div>
+            </div>
+            <ReadingTower post={post} reading={reading} />
           </div>
-          <h1 className="font-display text-5xl leading-none md:text-7xl">
-            {post.title}
-          </h1>
-        </header>
-
-        <div className="blog-content">
-          <PostContent components={blogMdxComponents} />
-        </div>
-      </article>
-    </main>
+        </article>
+        <Before post={before} />
+      </main>
+      <Footer seed={9} />
+    </>
   );
-}
-
-type CodeBlockProps = ComponentPropsWithoutRef<"pre">;
-
-function BlogCodeBlock({ children, ...props }: CodeBlockProps) {
-  const [copied, setCopied] = useState(false);
-  const code = useMemo(() => getTextFromNode(children).replace(/\n$/, ""), [
-    children,
-  ]);
-
-  async function copyCode() {
-    if (!code) return;
-
-    await writeToClipboard(code);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
-  }
-
-  return (
-    <div className="blog-code-block group/code">
-      <button
-        type="button"
-        onClick={copyCode}
-        className="absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-portfolio-line/80 bg-portfolio-ivory/90 text-portfolio-soft opacity-100 shadow-lg shadow-portfolio-forest/10 transition-colors hover:border-portfolio-copper/60 hover:text-portfolio-copper focus:outline-none focus:ring-2 focus:ring-portfolio-copper/30 md:opacity-0 md:group-hover/code:opacity-100"
-        aria-label={copied ? "Copied code" : "Copy code"}
-        title={copied ? "Copied" : "Copy code"}
-      >
-        {copied ? (
-          <Check className="h-4 w-4" />
-        ) : (
-          <Copy className="h-4 w-4" />
-        )}
-      </button>
-      <pre {...props}>{children}</pre>
-    </div>
-  );
-}
-
-function getTextFromNode(node: ReactNode): string {
-  if (node == null || typeof node === "boolean") return "";
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(getTextFromNode).join("");
-
-  if (isValidElement<{ children?: ReactNode }>(node)) {
-    return getTextFromNode(node.props.children);
-  }
-
-  return "";
-}
-
-async function writeToClipboard(value: string) {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(value);
-    return;
-  }
-
-  const textarea = document.createElement("textarea");
-  textarea.value = value;
-  textarea.setAttribute("readonly", "");
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  document.execCommand("copy");
-  document.body.removeChild(textarea);
 }

@@ -11,26 +11,21 @@
 // Import Routes
 
 import { Route as rootRoute } from './routes/__root'
-import { Route as ThoughtsImport } from './routes/thoughts'
-import { Route as BlogImport } from './routes/blog'
+import { Route as ExperienceImport } from './routes/experience'
 import { Route as SplatImport } from './routes/$'
 import { Route as IndexImport } from './routes/index'
 import { Route as ThoughtsIndexImport } from './routes/thoughts.index'
+import { Route as CodeIndexImport } from './routes/code.index'
 import { Route as BlogIndexImport } from './routes/blog.index'
 import { Route as ThoughtsSlugImport } from './routes/thoughts.$slug'
+import { Route as CodeIdImport } from './routes/code.$id'
 import { Route as BlogSlugImport } from './routes/blog.$slug'
 
 // Create/Update Routes
 
-const ThoughtsRoute = ThoughtsImport.update({
-  id: '/thoughts',
-  path: '/thoughts',
-  getParentRoute: () => rootRoute,
-} as any)
-
-const BlogRoute = BlogImport.update({
-  id: '/blog',
-  path: '/blog',
+const ExperienceRoute = ExperienceImport.update({
+  id: '/experience',
+  path: '/experience',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -47,27 +42,39 @@ const IndexRoute = IndexImport.update({
 } as any)
 
 const ThoughtsIndexRoute = ThoughtsIndexImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ThoughtsRoute,
+  id: '/thoughts/',
+  path: '/thoughts/',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const CodeIndexRoute = CodeIndexImport.update({
+  id: '/code/',
+  path: '/code/',
+  getParentRoute: () => rootRoute,
 } as any)
 
 const BlogIndexRoute = BlogIndexImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => BlogRoute,
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRoute,
 } as any)
 
 const ThoughtsSlugRoute = ThoughtsSlugImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => ThoughtsRoute,
+  id: '/thoughts/$slug',
+  path: '/thoughts/$slug',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const CodeIdRoute = CodeIdImport.update({
+  id: '/code/$id',
+  path: '/code/$id',
+  getParentRoute: () => rootRoute,
 } as any)
 
 const BlogSlugRoute = BlogSlugImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => BlogRoute,
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRoute,
 } as any)
 
 // Populate the FileRoutesByPath interface
@@ -88,96 +95,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatImport
       parentRoute: typeof rootRoute
     }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogImport
-      parentRoute: typeof rootRoute
-    }
-    '/thoughts': {
-      id: '/thoughts'
-      path: '/thoughts'
-      fullPath: '/thoughts'
-      preLoaderRoute: typeof ThoughtsImport
+    '/experience': {
+      id: '/experience'
+      path: '/experience'
+      fullPath: '/experience'
+      preLoaderRoute: typeof ExperienceImport
       parentRoute: typeof rootRoute
     }
     '/blog/$slug': {
       id: '/blog/$slug'
-      path: '/$slug'
+      path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof BlogSlugImport
-      parentRoute: typeof BlogImport
+      parentRoute: typeof rootRoute
+    }
+    '/code/$id': {
+      id: '/code/$id'
+      path: '/code/$id'
+      fullPath: '/code/$id'
+      preLoaderRoute: typeof CodeIdImport
+      parentRoute: typeof rootRoute
     }
     '/thoughts/$slug': {
       id: '/thoughts/$slug'
-      path: '/$slug'
+      path: '/thoughts/$slug'
       fullPath: '/thoughts/$slug'
       preLoaderRoute: typeof ThoughtsSlugImport
-      parentRoute: typeof ThoughtsImport
+      parentRoute: typeof rootRoute
     }
     '/blog/': {
       id: '/blog/'
-      path: '/'
-      fullPath: '/blog/'
+      path: '/blog'
+      fullPath: '/blog'
       preLoaderRoute: typeof BlogIndexImport
-      parentRoute: typeof BlogImport
+      parentRoute: typeof rootRoute
+    }
+    '/code/': {
+      id: '/code/'
+      path: '/code'
+      fullPath: '/code'
+      preLoaderRoute: typeof CodeIndexImport
+      parentRoute: typeof rootRoute
     }
     '/thoughts/': {
       id: '/thoughts/'
-      path: '/'
-      fullPath: '/thoughts/'
+      path: '/thoughts'
+      fullPath: '/thoughts'
       preLoaderRoute: typeof ThoughtsIndexImport
-      parentRoute: typeof ThoughtsImport
+      parentRoute: typeof rootRoute
     }
   }
 }
 
 // Create and export the route tree
 
-interface BlogRouteChildren {
-  BlogSlugRoute: typeof BlogSlugRoute
-  BlogIndexRoute: typeof BlogIndexRoute
-}
-
-const BlogRouteChildren: BlogRouteChildren = {
-  BlogSlugRoute: BlogSlugRoute,
-  BlogIndexRoute: BlogIndexRoute,
-}
-
-const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
-
-interface ThoughtsRouteChildren {
-  ThoughtsSlugRoute: typeof ThoughtsSlugRoute
-  ThoughtsIndexRoute: typeof ThoughtsIndexRoute
-}
-
-const ThoughtsRouteChildren: ThoughtsRouteChildren = {
-  ThoughtsSlugRoute: ThoughtsSlugRoute,
-  ThoughtsIndexRoute: ThoughtsIndexRoute,
-}
-
-const ThoughtsRouteWithChildren = ThoughtsRoute._addFileChildren(
-  ThoughtsRouteChildren,
-)
-
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/blog': typeof BlogRouteWithChildren
-  '/thoughts': typeof ThoughtsRouteWithChildren
+  '/experience': typeof ExperienceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/code/$id': typeof CodeIdRoute
   '/thoughts/$slug': typeof ThoughtsSlugRoute
-  '/blog/': typeof BlogIndexRoute
-  '/thoughts/': typeof ThoughtsIndexRoute
+  '/blog': typeof BlogIndexRoute
+  '/code': typeof CodeIndexRoute
+  '/thoughts': typeof ThoughtsIndexRoute
 }
 
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/experience': typeof ExperienceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/code/$id': typeof CodeIdRoute
   '/thoughts/$slug': typeof ThoughtsSlugRoute
   '/blog': typeof BlogIndexRoute
+  '/code': typeof CodeIndexRoute
   '/thoughts': typeof ThoughtsIndexRoute
 }
 
@@ -185,11 +177,12 @@ export interface FileRoutesById {
   __root__: typeof rootRoute
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/blog': typeof BlogRouteWithChildren
-  '/thoughts': typeof ThoughtsRouteWithChildren
+  '/experience': typeof ExperienceRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/code/$id': typeof CodeIdRoute
   '/thoughts/$slug': typeof ThoughtsSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/code/': typeof CodeIndexRoute
   '/thoughts/': typeof ThoughtsIndexRoute
 }
 
@@ -198,23 +191,34 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$'
-    | '/blog'
-    | '/thoughts'
+    | '/experience'
     | '/blog/$slug'
+    | '/code/$id'
     | '/thoughts/$slug'
-    | '/blog/'
-    | '/thoughts/'
+    | '/blog'
+    | '/code'
+    | '/thoughts'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/blog/$slug' | '/thoughts/$slug' | '/blog' | '/thoughts'
+  to:
+    | '/'
+    | '/$'
+    | '/experience'
+    | '/blog/$slug'
+    | '/code/$id'
+    | '/thoughts/$slug'
+    | '/blog'
+    | '/code'
+    | '/thoughts'
   id:
     | '__root__'
     | '/'
     | '/$'
-    | '/blog'
-    | '/thoughts'
+    | '/experience'
     | '/blog/$slug'
+    | '/code/$id'
     | '/thoughts/$slug'
     | '/blog/'
+    | '/code/'
     | '/thoughts/'
   fileRoutesById: FileRoutesById
 }
@@ -222,15 +226,25 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
-  BlogRoute: typeof BlogRouteWithChildren
-  ThoughtsRoute: typeof ThoughtsRouteWithChildren
+  ExperienceRoute: typeof ExperienceRoute
+  BlogSlugRoute: typeof BlogSlugRoute
+  CodeIdRoute: typeof CodeIdRoute
+  ThoughtsSlugRoute: typeof ThoughtsSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+  CodeIndexRoute: typeof CodeIndexRoute
+  ThoughtsIndexRoute: typeof ThoughtsIndexRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
-  BlogRoute: BlogRouteWithChildren,
-  ThoughtsRoute: ThoughtsRouteWithChildren,
+  ExperienceRoute: ExperienceRoute,
+  BlogSlugRoute: BlogSlugRoute,
+  CodeIdRoute: CodeIdRoute,
+  ThoughtsSlugRoute: ThoughtsSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
+  CodeIndexRoute: CodeIndexRoute,
+  ThoughtsIndexRoute: ThoughtsIndexRoute,
 }
 
 export const routeTree = rootRoute
@@ -245,8 +259,13 @@ export const routeTree = rootRoute
       "children": [
         "/",
         "/$",
-        "/blog",
-        "/thoughts"
+        "/experience",
+        "/blog/$slug",
+        "/code/$id",
+        "/thoughts/$slug",
+        "/blog/",
+        "/code/",
+        "/thoughts/"
       ]
     },
     "/": {
@@ -255,35 +274,26 @@ export const routeTree = rootRoute
     "/$": {
       "filePath": "$.tsx"
     },
-    "/blog": {
-      "filePath": "blog.tsx",
-      "children": [
-        "/blog/$slug",
-        "/blog/"
-      ]
-    },
-    "/thoughts": {
-      "filePath": "thoughts.tsx",
-      "children": [
-        "/thoughts/$slug",
-        "/thoughts/"
-      ]
+    "/experience": {
+      "filePath": "experience.tsx"
     },
     "/blog/$slug": {
-      "filePath": "blog.$slug.tsx",
-      "parent": "/blog"
+      "filePath": "blog.$slug.tsx"
+    },
+    "/code/$id": {
+      "filePath": "code.$id.tsx"
     },
     "/thoughts/$slug": {
-      "filePath": "thoughts.$slug.tsx",
-      "parent": "/thoughts"
+      "filePath": "thoughts.$slug.tsx"
     },
     "/blog/": {
-      "filePath": "blog.index.tsx",
-      "parent": "/blog"
+      "filePath": "blog.index.tsx"
+    },
+    "/code/": {
+      "filePath": "code.index.tsx"
     },
     "/thoughts/": {
-      "filePath": "thoughts.index.tsx",
-      "parent": "/thoughts"
+      "filePath": "thoughts.index.tsx"
     }
   }
 }

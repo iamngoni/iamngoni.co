@@ -1,0 +1,207 @@
+[
+  {
+    "id": "toppan",
+    "name": "TOPPAN Security",
+    "company": "TOPPAN Security",
+    "title": "Senior Software Engineer",
+    "type": "Contract",
+    "from": "2024-04",
+    "ring": 0,
+    "location": "Ethiopia, Namibia, South Africa, Japan, Hybrid",
+    "description": "Building secure, scalable government identity platforms across a wide stack — from legacy .NET + Flutter to current Java microservices + Web, plus Rust and mobile biometrics — covering the full lifecycle from requirements and architecture to deployment and live ops for ePassports, visas and election/biometric systems.",
+    "highlights": [
+      "Delivered Ethiopia’s first locally manufactured ICAO-compliant ePassport and digital visa system (TOPPAN Gravity Ethiopia JV with ICS & EIH, Bole-Lemi facility, Addis Ababa) — biometrics, advanced encryption, tamper-proof materials, now in nationwide use",
+      "Contributing to election and national ID biometrics footprint via TOPPAN FaceTech (acquired Face Technologies) — biometric voter registration kits (MVRKs), AFIS deduplication and voter verification devices, including support around Namibia’s 2024 general elections (27–30 Nov 2024)",
+      "Led development of internal support and database patching tool for Immigration Management System — React + Node based, handling data integrity fixes, diagnostics, bulk operations, personalization pipeline and audit logging for operational support teams",
+      "Led mobile biometrics hardware integrations on Android kits — writing Flutter + Kotlin/Java SDKs and method channels for fingerprint, facial, iris, signature and WSQ hardware",
+      "Led development of offline-capable solutions for embassy operations — enhancing reliability and continuity in constrained, low-connectivity environments",
+      "Part of ongoing platform modernization: transitioning legacy .NET/Flutter stack toward Java microservices and modern web architecture",
+      "Developed resilient sync and patching infrastructure for low-connectivity field environments — fault tolerance, retry handling, conflict resolution, zero/minimal-downtime deployments; reusable components for future government deployments"
+    ],
+    "skills": [
+      "Flutter",
+      ".NET Framework",
+      "Java",
+      "Spring",
+      "React",
+      "Rust",
+      "Flutter Web",
+      "Flutter Desktop",
+      "Android",
+      "Windows",
+      "WebSocket",
+      "Encryption",
+      "Hardware Integration",
+      "Biometrics"
+    ]
+  },
+  {
+    "id": "merlin",
+    "name": "Merlin Software",
+    "company": "Merlin Software for Vacation Ownership (QuickMerlin)",
+    "title": "Software Developer",
+    "type": "Contract",
+    "from": "2023-07",
+    "ring": 1,
+    "location": "South Africa, Malaysia, Remote",
+    "description": "Part of the QuickMerlin Work Platform team — Merlin’s end-to-end cloud platform for vacation ownership. Working across companion mobile apps and the core system: modernizing legacy web services, shipping new platform features and keeping mobile ↔ core in real-time sync.",
+    "highlights": [
+      "Modernizing legacy ASP.NET / WCF / SOAP web services to modern REST APIs (.NET) and evolving the core domain — reservations, owner/member management, levies, accounting and sales contracts",
+      "Shipping new platform capabilities across Merlin CORE and modular web apps (Sales Contract, MiniVac, owner Portal/self-service) linked to the central cloud database",
+      "Building and enhancing companion Flutter apps for housekeeping, maintenance and guest services with focus on offline resilience and performance",
+      "Ensuring seamless, real-time data synchronization between mobile apps and .NET backend — REST APIs, WebSocket and background sync",
+      "Implementing UI/UX best practices and collaborating cross-functionally with international teams across design, backend and operations"
+    ],
+    "skills": [
+      "Flutter",
+      ".NET",
+      "ASP.NET Web API",
+      "REST APIs",
+      "MS SQL",
+      "Dart",
+      "Android",
+      "iOS Development",
+      "Figma",
+      "WebSocket"
+    ]
+  },
+  {
+    "id": "africai",
+    "name": "AfricAi Project",
+    "company": "AfricAi Project",
+    "title": "Mobile + Backend Engineer",
+    "type": "Part-time",
+    "from": "2023-05",
+    "to": "2023-08",
+    "ring": 2,
+    "location": "Johannesburg, South Africa, Remote",
+    "description": "Part-time Mobile + Backend Engineer exploring how GPT models can expand access to knowledge and tools for underserved communities in Africa — from product design to deployment.",
+    "highlights": [
+      "Architected ZivAi by DanAi.chat — mobile app bringing ChatGPT to communities with limited access, with offline-friendly UX and low-bandwidth optimizations",
+      "Built African Folktales — AI-generated imagery + GPT-4 powered infinite coloring book preserving cultural storytelling for families",
+      "Led payments platform for ZivAi credits with multiple gateways — Stripe, Paynow (Zimbabwe) and DPO — subscriptions, entitlements and webhook automation"
+    ],
+    "skills": [
+      "Flutter",
+      "Python",
+      "FastAPI",
+      "Django REST Framework",
+      "GPT-4",
+      "ChatGPT",
+      "Redis",
+      "Docker",
+      "iOS",
+      "Stripe",
+      "Paynow",
+      "DPO"
+    ]
+  },
+  {
+    "id": "afriblocks",
+    "name": "AfriBlocks, ModestNerds",
+    "company": "AfriBlocks, ModestNerds",
+    "title": "Professional Freelancer",
+    "type": "Freelance",
+    "from": "2022-01",
+    "to": "2023-11",
+    "ring": 0,
+    "location": "Harare, Zimbabwe, Remote",
+    "description": "Freelancer across AfriBlocks and ModestNerds — shipping 0→1 products for startups and SMEs across agritech, hospitality and health, end-to-end from ideation to store release.",
+    "highlights": [
+      "TopFarmer (topfarmer.africa) — expense tracking platform for farmers: React + Flutter + Firebase, offline-first field entry and analytics",
+      "BookHuru (bookhuru.space) — social platform for meditation & accommodation discovery: React + Django + Redis, real-time availability and messaging",
+      "Online Therapy Platform — connecting users with licensed therapists: Next.js + Django + Redis + Flutter, secure messaging, scheduling and payments"
+    ],
+    "skills": [
+      "Flutter",
+      "React.js",
+      "Next.js",
+      "Django REST Framework",
+      "Python",
+      "Firebase",
+      "PostgreSQL",
+      "Redis",
+      "WebSocket"
+    ]
+  },
+  {
+    "id": "intelliafrica",
+    "name": "Intelli Africa Solutions",
+    "company": "Intelli Africa Solutions",
+    "title": "Software Developer",
+    "type": "Full-time",
+    "from": "2021-10",
+    "to": "2022-06",
+    "ring": 2,
+    "location": "Harare, Zimbabwe, Hybrid",
+    "description": "Full-time Software Developer — Flutter mobile, UX optimization and collaborative backend development for fintech and telco integrations.",
+    "highlights": [
+      "Led Flutter architecture for Tumai Mobile and companion apps — modularization, state management and performance tuning for exceptional UX on low-end Android",
+      "Integrated frontend with backend services for Zimswitch (national payment switch) — secure APIs, data mapping and reconciliation flows",
+      "Re-engineered high-volume SMS & Email Gateway with Econet/NetOne — delivery guarantees, retry/backoff and throughput optimization",
+      "Designed real-time web chat on native WebSockets — presence, message ordering and reconnection resilience",
+      "Drove WhatsApp chatbot reliability for ZB Bank — triage automation, failure-mode handling and support ops tooling"
+    ],
+    "skills": [
+      "Flutter",
+      "Python",
+      "Django REST Framework",
+      "PostgreSQL",
+      "Systems Design",
+      "Database Administration"
+    ]
+  },
+  {
+    "id": "freshideas",
+    "name": "Fresh Ideas Studio",
+    "company": "Fresh Ideas Studio",
+    "title": "Mobile Application Developer",
+    "type": "Contract",
+    "from": "2021-04",
+    "to": "2021-12",
+    "ring": 1,
+    "location": "Harare, Zimbabwe, Remote",
+    "description": "Contract Mobile Developer — building companion e-commerce apps across three consecutive contracts, extending web storefronts to native mobile.",
+    "highlights": [
+      "Led 5 companion e-commerce apps (Fresh In A Box, Till-point, Munch Zimbabwe, Golden Harmony, Nyamabantu) — cart, checkout, payments and order tracking, bridging web storefronts to native Flutter",
+      "Led migration from React Native WebViews → Flutter — unified codebase, reduced bundle size and startup time, improved offline caching and native plugin integration",
+      "Architected capital crowdfund flow for agriculture — investor onboarding, KYC verification and payment disbursement with audit-ready state transitions"
+    ],
+    "skills": [
+      "Flutter",
+      "React Native",
+      "iOS",
+      "Android Studio",
+      "Firebase",
+      "Node.js",
+      "Mobile Application Development"
+    ]
+  },
+  {
+    "id": "lads",
+    "name": "LADS Africa",
+    "company": "LADS Africa",
+    "title": "Software Developer",
+    "type": "Full-time",
+    "from": "2020-09",
+    "to": "2021-10",
+    "ring": 0,
+    "location": "Harare, Zimbabwe, On-site",
+    "description": "Software Developer — core ERP for Zimbabwean local authorities (city/municipal councils), driving digital transformation of public services. Featured UNDP-sponsored work via Harare Institute of Technology spin-out (LADS Africa).",
+    "highlights": [
+      "Designed and developed core ERP modules (finance, billing, HR) for city councils",
+      "Built companion mobile apps — GIS coordinates mapping, Housing and Water Billing field apps",
+      "Led ERP upgrade to Laravel 8 + Livewire, modernizing legacy codebase and improving maintainability",
+      "Ran requirements gathering workshops and on-site deployment/support for local authorities",
+      "Built flagship Service Level Benchmarking (SLB) platform — UNDP-sponsored project via HIT / LADS Africa — automating real-time collection and aggregation of SLB data across local authorities and generating reports by province and urban/rural class (featured by UNDP Zimbabwe: “New technology tool for service delivery benchmarking”)"
+    ],
+    "skills": [
+      "Laravel",
+      "PHP",
+      "MySQL",
+      "JavaScript",
+      "Mobile Application Development",
+      "Systems Design"
+    ]
+  }
+]

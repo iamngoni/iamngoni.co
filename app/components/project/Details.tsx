@@ -1,0 +1,77 @@
+//
+//  iamngoni.dev
+//  Details.tsx
+//
+//  Created by Ngonidzashe Mangudya on 25/12/2026.
+//  Copyright (c) 2026 Codecraft Solutions.
+//
+/** What a project does, what it is built with, and its last 52 weeks. Projects only show what they have. */
+import { weeksOf, yearInWords } from "~/lib/activity";
+import type { Project } from "~/lib/projects";
+import { Drawing } from "../pencil/Drawing";
+import { Stone } from "../pencil/Stone";
+import { Title } from "../pencil/Title";
+import { Months, WeekBand } from "../pencil/WeekBand";
+
+export function Highlights({ list }: { list: readonly string[] }) {
+  return (
+    <section
+      aria-label="What it does"
+      className="mt-[42px] px-edge lg:mt-[calc(146*var(--u))]"
+    >
+      <ul className="chevrons grid gap-y-3.5 lg:grid-cols-3 lg:gap-x-[calc(60*var(--u))]">
+        {list.map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function BuiltWith({ stack }: { stack: readonly string[] }) {
+  return (
+    <Drawing
+      className="mt-9 px-edge lg:mt-[calc(88*var(--u))] lg:flex lg:items-start"
+      aria-labelledby="built-with"
+    >
+      <h2 id="built-with" className="font-semibold lg:w-[114px] lg:shrink-0 lg:pt-[15px]">
+        Built with
+      </h2>
+      <ul className="mt-3 flex flex-wrap lg:mt-0">
+        {stack.map((name, i) => (
+          <Stone
+            key={name}
+            seed={30 + i}
+            tone={0.18 + 0.12 * ((i * 2) % 3)}
+            from={0.12 * i}
+            className="flex h-12 grow items-center justify-center whitespace-nowrap px-[22px] text-[16.5px] font-semibold lg:h-[54px] lg:grow-0 lg:text-[17px]"
+          >
+            {name}
+          </Stone>
+        ))}
+        <li aria-hidden="true" className="grow-[1.4] lg:hidden" />
+      </ul>
+    </Drawing>
+  );
+}
+
+export function LastYear({ project: { id, title } }: { project: Project }) {
+  const weeks = weeksOf(id);
+  if (!weeks) return null;
+  return (
+    <Drawing className="mt-[76px] px-edge lg:mt-[calc(100*var(--u))]" aria-labelledby="weeks">
+      <Title id="weeks" big={64} small={45} className="max-lg:max-w-[calc(300*var(--p))]">
+        {`${title}’s last 52 weeks`}
+      </Title>
+      <p className="mt-3.5 max-w-[400px] [text-wrap:balance] lg:mt-[11px] lg:max-w-[440px]">{yearInWords(weeks)}</p>
+      <WeekBand
+        project={id}
+        name={title}
+        high={[2.5, 1.35]}
+        className="mt-3 h-[138px] lg:h-[calc(230*var(--u))]"
+        lasts={1.8}
+      />
+      <Months />
+    </Drawing>
+  );
+}

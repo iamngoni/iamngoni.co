@@ -1,17 +1,25 @@
-interface ImportMeta {
-  glob<T = unknown>(
-    pattern: string,
-    options?: {
-      eager?: boolean;
-      import?: string;
-      query?: string | Record<string, string | boolean>;
-    },
-  ): Record<string, T>;
+//
+//  iamngoni.dev
+//  vite-env.d.ts
+//
+//  Created by Ngonidzashe Mangudya on 25/12/2026.
+//  Copyright (c) 2026 Codecraft Solutions.
+//
+/** What Vite adds to the language: files found by a pattern, and files imported as an address or as a page. */
+interface GlobOptions {
+  import?: string;
+  query?: string | Record<string, string | boolean>;
 }
 
-declare module "*.css?url" {
-  const href: string;
-  export default href;
+interface ImportMeta {
+  /** All of them at once, or each one only when it is asked for. */
+  glob<T = unknown>(pattern: string, options: GlobOptions & { eager: true }): Record<string, T>;
+  glob<T = unknown>(pattern: string, options?: GlobOptions & { eager?: false }): Record<string, () => Promise<T>>;
+}
+
+declare module "*?url" {
+  const address: string;
+  export default address;
 }
 
 declare module "*.mdx" {

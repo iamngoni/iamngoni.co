@@ -1,0 +1,852 @@
+[
+  {
+    "id": "kanso",
+    "title": "Kanso",
+    "say": "Markdown notes that live on your own machine",
+    "course": 10,
+    "date": "2026",
+    "type": "desktop",
+    "featured": true,
+    "status": "Live, v0.8",
+    "description": "A local-first Markdown notes app for macOS, Windows and Linux, built in Rust on GPUI. End-to-end encrypted sync runs through a Cloudflare Worker, and a local REST API and MCP endpoint let AI agents work with your notes.",
+    "stack": [
+      "Rust",
+      "GPUI",
+      "SQLite",
+      "Cloudflare Workers"
+    ],
+    "highlights": [
+      "Wiki-links, backlinks, Mermaid, math and Excalidraw previews",
+      "End-to-end encrypted sync, locked notes and encrypted share links",
+      "Imports from Obsidian, Notion, Evernote, Bear and more, plus 60 themes"
+    ],
+    "live": "https://kansoapp.app",
+    "releases": "https://github.com/iamngoni/kanso/releases",
+    "github": "https://github.com/iamngoni/kanso"
+  },
+  {
+    "id": "zoba",
+    "title": "Zoba",
+    "say": "A design tool you share with your agents",
+    "course": 10,
+    "date": "2026",
+    "type": "desktop",
+    "featured": true,
+    "status": "Live, v0.1",
+    "description": "A design tool for the Mac that you and your agents draw in together. You draw by hand and agents draw through MCP, in the same file at the same time. A design is a plain text file with one line per layer, so git can read it too. This website was designed in it.",
+    "stack": [
+      "Rust",
+      "GPUI",
+      "Skia",
+      "MCP"
+    ],
+    "highlights": [
+      "Any number of agents can work at the same time, in one design or in many",
+      "Every change is kept with who made it, and can be taken back",
+      "Opens .pen files, SVG, HTML and pictures, with no account and no cloud service"
+    ],
+    "live": "https://zoba.dev",
+    "releases": "https://github.com/iamngoni/zoba/releases",
+    "github": "https://github.com/iamngoni/zoba"
+  },
+  {
+    "id": "otis",
+    "title": "Otis",
+    "say": "A portfolio tracker that trusts your own records first",
+    "course": 9,
+    "date": "2026",
+    "type": "mobile",
+    "featured": true,
+    "status": "App Store",
+    "description": "A native iOS portfolio tracker that treats your own holdings records as the source of truth, with live prices, dividends and FX layered on top. A Rust Cloudflare Worker caches market data and sends news push notifications.",
+    "stack": [
+      "Swift",
+      "SwiftUI",
+      "WidgetKit",
+      "Rust Workers"
+    ],
+    "highlights": [
+      "Home-screen widgets for your holdings",
+      "Screenshot import of transactions with on-device OCR",
+      "Ticker and topic news push with deduplication"
+    ],
+    "live": "https://otis.money",
+    "preview": "https://otis.money",
+    "appStore": "https://apps.apple.com/za/app/otis-a-friend-to-your-stocks/id6766045265"
+  },
+  {
+    "id": "rerout",
+    "title": "Rerout",
+    "say": "Short links and QR codes on your own domain",
+    "course": 9,
+    "date": "2026",
+    "type": "web",
+    "featured": true,
+    "status": "Live, Web, iOS, Android",
+    "description": "A branded-link platform for short links on verified custom domains, brandable QR codes, social previews and click analytics. It ships as a Cloudflare Worker API with a React dashboard, native iOS and Android apps, SDKs, a CLI and an MCP server.",
+    "stack": [
+      "Rust",
+      "Cloudflare Workers",
+      "React",
+      "Swift",
+      "Kotlin"
+    ],
+    "highlights": [
+      "Verified custom domains with per-link social preview controls",
+      "Signed webhooks, link scheduling and destination health checks",
+      "Official SDKs in ten languages, a CLI and a workspace MCP server"
+    ],
+    "live": "https://rerout.co",
+    "preview": "https://rerout.co",
+    "appStore": "https://apps.apple.com/app/rerout-links-qr-codes/id6774961559",
+    "playStore": "https://play.google.com/store/apps/details?id=za.co.codecraftsolutions.rerout"
+  },
+  {
+    "id": "dueo",
+    "title": "Dueo",
+    "say": "One shared plan for bills, income and goals",
+    "course": 9,
+    "date": "2026",
+    "type": "mobile",
+    "featured": true,
+    "status": "App Store, Google Play",
+    "description": "One shared plan for commitments, payments, income and savings goals. Flutter clients run on a Rust Cloudflare Worker with D1, private R2 storage for receipts and scheduled reminders.",
+    "stack": [
+      "Flutter",
+      "Rust",
+      "Cloudflare D1 + R2",
+      "FCM"
+    ],
+    "highlights": [
+      "Invites with expiring single-use codes",
+      "Bank statement import and receipt reading with suggested amounts",
+      "Offline ledger with retries and conflict detection"
+    ],
+    "live": "https://dueo.space",
+    "appStore": "https://apps.apple.com/us/app/dueo-plan-together/id6810230804",
+    "playStore": "https://play.google.com/store/apps/details?id=cc.antonlabs.dueo"
+  },
+  {
+    "id": "gridops",
+    "title": "GridOps",
+    "say": "Runs your own GitHub Actions runners",
+    "course": 8,
+    "date": "2026",
+    "type": "service",
+    "featured": true,
+    "status": "v0.1 released",
+    "description": "A self-hosted control plane for GitHub Actions runners. It connects through a GitHub App and runs autoscaled pools of ephemeral Docker or Apple Silicon macOS runners, with a Rust backend and React dashboard.",
+    "stack": [
+      "Rust",
+      "Axum",
+      "React",
+      "Docker",
+      "Tart"
+    ],
+    "highlights": [
+      "Queue-driven autoscaling with busy-safe rolling replacement",
+      "Host capacity guardrails and per-pool circuit breaking",
+      "Fix agent that diagnoses failed jobs and opens a draft PR"
+    ],
+    "github": "https://github.com/iamngoni/gridops"
+  },
+  {
+    "id": "shipit",
+    "title": "Ship It",
+    "say": "A card game about architecture problems",
+    "course": 8,
+    "date": "2026",
+    "type": "web",
+    "status": "Live, Play now",
+    "description": "A free multiplayer tech card game where players solve architecture problems together or against each other. A Rust game core compiled to WebAssembly runs on Cloudflare, with in-table voice chat.",
+    "stack": [
+      "Rust → WASM",
+      "React Three Fiber",
+      "Cloudflare D1",
+      "RealtimeKit"
+    ],
+    "highlights": [
+      "Friend matches, computer opponents and practice mode",
+      "Opt-in voice chat with push-to-talk",
+      "Public leaderboard from human multiplayer matches only"
+    ],
+    "live": "https://shipit.antonlabs.cc",
+    "preview": "https://shipit.antonlabs.cc"
+  },
+  {
+    "id": "fettle",
+    "title": "Fettle",
+    "course": 8,
+    "date": "2026",
+    "type": "desktop",
+    "status": "Live, v1.2",
+    "description": "A macOS menu-bar utility that bundles focused system tools behind one icon: keep awake, keyboard lock for cleaning, global mic mute, per-app volume and window snapping. It updates itself through Sparkle.",
+    "stack": [
+      "Swift",
+      "SwiftUI",
+      "Core Audio",
+      "Sparkle"
+    ],
+    "highlights": [
+      "Per-app volume mixer using Core Audio process taps",
+      "Window snapping with edge targets and shortcuts",
+      "Notch cockpit showing live Codex and Claude Code sessions"
+    ],
+    "live": "https://fettle.iamngoni.dev",
+    "preview": "https://fettle.iamngoni.dev"
+  },
+  {
+    "id": "pushlog",
+    "title": "PushLog",
+    "course": 8,
+    "date": "2026",
+    "type": "mobile",
+    "status": "App Store, Google Play",
+    "description": "A push-up training app that turns a long-term goal into an adjustable 8, 12 or 16-week plan with fast daily logging and friend leaderboards. Flutter on the phone, a Rust Cloudflare Worker behind it, and watch apps on both platforms.",
+    "stack": [
+      "Flutter",
+      "Rust",
+      "watchOS",
+      "Wear OS"
+    ],
+    "highlights": [
+      "TrueDepth rep counting on iPhone",
+      "Apple Watch and Wear OS workouts with heart rate",
+      "Friend requests and daily, weekly and all-time leaderboards"
+    ],
+    "appStore": "https://apps.apple.com/za/app/pushlog-push-log-repeat/id6762145570",
+    "playStore": "https://play.google.com/store/apps/details?id=za.co.codecraftsolutions.pushlog"
+  },
+  {
+    "id": "porthole",
+    "title": "Porthole",
+    "course": 7,
+    "date": "2026",
+    "type": "desktop",
+    "description": "Streams a single Mac window to an iPad, iPhone or Android device over WebRTC at up to 120 fps, with touch, mouse and keyboard control. A Swift menu-bar host captures the window and a Flutter client drives it.",
+    "stack": [
+      "Swift",
+      "WebRTC",
+      "Flutter",
+      "ScreenCaptureKit"
+    ],
+    "highlights": [
+      "Bonjour discovery and Tailscale reach with live window cards",
+      "Encrypted pairing with a 6-digit code and DTLS media",
+      "Property tests on both the Swift and Dart sides"
+    ],
+    "github": "https://github.com/iamngoni/porthole"
+  },
+  {
+    "id": "heimdall",
+    "title": "Heimdall",
+    "say": "A security scanner that proves what it finds",
+    "course": 7,
+    "date": "2026",
+    "type": "service",
+    "featured": true,
+    "description": "An agentic, context-aware security scanner for source code repositories. It builds a threat model, reasons over the codebase, validates findings in a sandbox, and returns ranked vulnerabilities with patches and proof-of-concept exploits.",
+    "stack": [
+      "Rust",
+      "AI Agents",
+      "Security",
+      "Postgres"
+    ],
+    "highlights": [
+      "Threat-model-first repository scanning",
+      "Sandboxed exploit validation pipeline",
+      "Ranked findings with suggested patches"
+    ],
+    "github": "https://github.com/iamngoni/heimdall"
+  },
+  {
+    "id": "sift-mail",
+    "title": "Sift Mail",
+    "course": 7,
+    "date": "2026",
+    "type": "desktop",
+    "description": "A calm, keyboard-first desktop email client built in Rust on GPUI. It sorts mail into views like Needs you and Newsletters, and its AI features run through your existing Claude Code or Codex install, with no API keys.",
+    "stack": [
+      "Rust",
+      "GPUI",
+      "SQLite",
+      "IMAP / OAuth"
+    ],
+    "highlights": [
+      "Microsoft 365, Google and IMAP accounts with OS keychain storage",
+      "Rule-based triage, snooze and a Ctrl+K command palette",
+      "Calendar from invitations with RSVP and Find a time"
+    ],
+    "github": "https://github.com/iamngoni/sift-mail"
+  },
+  {
+    "id": "veyra",
+    "title": "Veyra",
+    "course": 7,
+    "date": "2026",
+    "type": "service",
+    "description": "A provider-neutral trading service in Rust that turns structured LLM judgements into MetaTrader 4 orders. Every order passes a deterministic, fail-closed risk gate, and operators watch it from a web console.",
+    "stack": [
+      "Rust",
+      "Actix Web",
+      "TanStack Start",
+      "MT4"
+    ],
+    "highlights": [
+      "Fail-closed risk gate: kill switch, allowlists, volume caps",
+      "Autopilot loop with ATR and economic-calendar blackouts",
+      "Break-even, trailing-stop and profit-harvest management"
+    ],
+    "github": "https://github.com/iamngoni/veyra"
+  },
+  {
+    "id": "kanvoya",
+    "title": "Kanvoya",
+    "course": 7,
+    "date": "2026",
+    "type": "service",
+    "status": "Pre-launch",
+    "description": "A post-order fulfilment platform that coordinates delivery jobs, driver assignment, tracking and proof of delivery across a merchant’s own drivers and partners. A modular Rust backend runs on Cloudflare Workers over Postgres.",
+    "stack": [
+      "Rust",
+      "Cloudflare Workers",
+      "Postgres",
+      "PWA"
+    ],
+    "highlights": [
+      "Offline-first driver app with encrypted proof-of-delivery queue",
+      "Public customer tracking pages",
+      "Merchant CSV import with row-level validation"
+    ],
+    "live": "https://kanvoya.com",
+    "preview": "https://kanvoya.com"
+  },
+  {
+    "id": "mac-computer-use",
+    "title": "Mac Computer Use",
+    "say": "Lets agents use a Mac through MCP",
+    "course": 6,
+    "date": "2026",
+    "type": "desktop",
+    "featured": true,
+    "status": "Notarized, v0.9",
+    "description": "A native macOS app that exposes computer-use tools over MCP, so agents like Claude Code and Codex can see and control Mac apps. It works through Accessibility and ScreenCaptureKit without taking over your mouse.",
+    "stack": [
+      "Swift",
+      "MCP",
+      "ScreenCaptureKit",
+      "Accessibility"
+    ],
+    "highlights": [
+      "Background clicks that leave the real cursor alone",
+      "Animated agent cursor with point, annotate and guided-tour tools",
+      "Human brakes: Esc pauses agents, countdown before risky actions"
+    ],
+    "github": "https://github.com/iamngoni/mac-computer-use"
+  },
+  {
+    "id": "codex-router",
+    "title": "codex-router",
+    "course": 6,
+    "date": "2026",
+    "type": "service",
+    "description": "A local Rust reverse proxy that lets the Codex CLI talk to OpenAI, DeepSeek, OpenRouter, GLM and other providers based on the model name. It translates between the Responses and Chat Completions APIs where needed.",
+    "stack": [
+      "Rust",
+      "Actix Web",
+      "OpenAI APIs",
+      "Anthropic API"
+    ],
+    "highlights": [
+      "Prefix routing table across providers",
+      "Two-way Responses and Chat Completions translation",
+      "Anthropic Messages passthrough with SSE streaming"
+    ],
+    "github": "https://github.com/iamngoni/codex-router"
+  },
+  {
+    "id": "agentmux",
+    "title": "agentmux",
+    "course": 6,
+    "date": "2026",
+    "type": "cli",
+    "description": "tmux for AI agents: a Rust daemon that owns agent CLIs in PTYs, with a CLI and MCP server to spawn, watch, steer and wait on Claude Code, Codex and other terminal agents.",
+    "stack": [
+      "Rust",
+      "PTY",
+      "MCP"
+    ],
+    "highlights": [
+      "Read-only and workspace-write safety profiles per provider",
+      "Incremental output reads and terminal screen reconstruction",
+      "Durable sessions that survive daemon restarts"
+    ],
+    "github": "https://github.com/iamngoni/agentmux"
+  },
+  {
+    "id": "bitbucket-cli",
+    "title": "bb: Bitbucket CLI",
+    "short": "bb",
+    "course": 6,
+    "date": "2026",
+    "type": "cli",
+    "description": "A Rust command-line tool for Bitbucket Cloud and Server covering repositories, pull requests, pipelines and issues. Credentials live in the system keychain and every command can output JSON for scripting.",
+    "github": "https://github.com/iamngoni/bitbucket-cli",
+    "install": "brew install iamngoni/tap/bb",
+    "terminal": [
+      "# Install",
+      "$ brew install iamngoni/tap/bb",
+      "",
+      "# Review and merge a pull request",
+      "$ bb pr list",
+      "$ bb pr approve 42",
+      "$ bb pr merge 42",
+      "",
+      "# Follow a pipeline",
+      "$ bb pipeline logs 12345 --follow"
+    ]
+  },
+  {
+    "id": "agent-runtime",
+    "title": "agent-runtime",
+    "course": 6,
+    "date": "2026",
+    "type": "library",
+    "description": "A Rust LLM agent core that keeps HTTP transport separate from provider logic, so the same agent code runs natively or inside Cloudflare Workers (wasm32). It handles streaming, tool calling, sub-agents and sessions across major providers.",
+    "stack": [
+      "Rust",
+      "wasm32",
+      "Cloudflare Workers",
+      "LLMs"
+    ],
+    "highlights": [
+      "Pluggable HTTP client: reqwest natively, Fetch on Workers",
+      "OpenAI, Anthropic, Gemini, Cohere, Bedrock and compatible APIs",
+      "Typed errors, retries and timeouts for streaming calls"
+    ],
+    "github": "https://github.com/iamngoni/agent-runtime"
+  },
+  {
+    "id": "actuate",
+    "title": "actuate",
+    "course": 5,
+    "date": "2026",
+    "type": "library",
+    "description": "Eight UI design skills for AI coding agents, covering hierarchy, spacing, typography, color, depth, imagery and finishing touches. They install into Claude Code, Codex, Cursor and other harnesses.",
+    "github": "https://github.com/iamngoni/actuate",
+    "install": "npx skills add iamngoni/actuate",
+    "usage": "# Skills included\nhierarchy        spacing\ntypography       color\ndepth            imagery\nfinishing-touches\nstarting-fresh\n\n# Then ask your agent:\n\"Use the hierarchy skill to fix this screen\""
+  },
+  {
+    "id": "siteskin",
+    "title": "SiteSkin",
+    "course": 5,
+    "date": "2026",
+    "type": "web",
+    "description": "A Chrome extension that gives old, unmaintained websites a full modern reskin using remotely updated packs. Its first target is ZISPA, Zimbabwe’s .co.zw domain registry.",
+    "stack": [
+      "JavaScript",
+      "Chrome MV3",
+      "CSS"
+    ],
+    "highlights": [
+      "Pack library fetched at a pinned commit with offline fallback",
+      "Per-site packs that rebuild the page before it renders",
+      "Popup showing permission and pack status"
+    ],
+    "github": "https://github.com/iamngoni/siteskin"
+  },
+  {
+    "id": "montr",
+    "title": "Montr",
+    "course": 5,
+    "date": "2026",
+    "type": "desktop",
+    "description": "A macOS menu bar app for controlling built-in and external display brightness, color temperature, and display profiles from a compact native popover.",
+    "stack": [
+      "Swift",
+      "macOS",
+      "DDC/CI",
+      "Sparkle"
+    ],
+    "highlights": [
+      "Per-display brightness controls",
+      "Night Shift-style color temperature",
+      "Profiles and quick menu bar actions"
+    ],
+    "live": "https://montr.iamngoni.dev",
+    "preview": "https://montr.iamngoni.dev",
+    "github": "https://github.com/iamngoni/Montr-Control-Your-Displays"
+  },
+  {
+    "id": "pastr",
+    "title": "Pastr",
+    "course": 5,
+    "date": "2026",
+    "type": "desktop",
+    "status": "Mac App Store",
+    "description": "A native macOS clipboard manager and free alternative for keeping clipboard history close at hand.",
+    "stack": [
+      "Swift",
+      "macOS",
+      "Clipboard",
+      "Xcode"
+    ],
+    "highlights": [
+      "Native desktop clipboard workflow",
+      "Focused replacement for paid clipboard tools",
+      "Dedicated app, test, and script structure"
+    ],
+    "live": "https://pastr.iamngoni.dev",
+    "preview": "https://pastr.iamngoni.dev",
+    "appStore": "https://apps.apple.com/app/pastr/id6757497760",
+    "github": "https://github.com/iamngoni/Pastr"
+  },
+  {
+    "id": "wintosh",
+    "title": "Wintosh",
+    "course": 5,
+    "date": "2026",
+    "type": "desktop",
+    "description": "A macOS app for creating bootable Windows installation USB drives, written in Rust with a four-step gpui wizard. The core handles ISO probing, partition planning and WIM splitting, backed by 124 tests.",
+    "stack": [
+      "Rust",
+      "gpui",
+      "wimlib"
+    ],
+    "highlights": [
+      "Disk-safety checks and a heavily tested layout engine",
+      "Windows 11 setup options and answer-file generation",
+      "Explicit erase confirmation before anything is written"
+    ],
+    "github": "https://github.com/iamngoni/wintosh"
+  },
+  {
+    "id": "keel",
+    "title": "Keel",
+    "course": 5,
+    "date": "2026",
+    "type": "desktop",
+    "description": "A lightweight native SwiftUI client for an existing Docker Engine, whether that’s Docker Desktop, OrbStack or Colima. It manages containers, images, volumes and networks without the heavyweight GUI.",
+    "stack": [
+      "Swift",
+      "SwiftUI",
+      "Docker"
+    ],
+    "highlights": [
+      "Containers grouped by compose project",
+      "Per-container logs, CPU, memory and network stats",
+      "Image, volume and network cleanup with confirmation"
+    ],
+    "github": "https://github.com/iamngoni/Keel"
+  },
+  {
+    "id": "anton-mlx",
+    "title": "Anton MLX",
+    "course": 5,
+    "date": "2026",
+    "type": "service",
+    "description": "A local MLX chat control plane for a homelab Mac. A Rust server supervises the MLX model server with an explicit state machine, proxies chat with usage tracking, and serves a React dashboard from a single binary.",
+    "stack": [
+      "Rust",
+      "Actix Web",
+      "MLX",
+      "React",
+      "libSQL"
+    ],
+    "highlights": [
+      "Model server supervisor: starting, ready, degraded, crashed",
+      "Chat proxy with persistence, usage capture and metrics",
+      "Ships as one binary that serves the built dashboard"
+    ],
+    "github": "https://github.com/iamngoni/anton-mlx"
+  },
+  {
+    "id": "zed-pr-39537",
+    "title": "Zed Editor PR #39537",
+    "short": "Zed, PR #39537",
+    "course": 4,
+    "date": "Oct 2025",
+    "type": "contribution",
+    "description": "Contributed to Zed, a high-performance, multiplayer code editor from the creators of Atom. This PR fixes a bug where splitting a terminal pane would open the new pane in the root directory instead of maintaining the current working directory.",
+    "github": "https://github.com/zed-industries/zed/pull/39537",
+    "pullRequest": {
+      "number": 39537,
+      "status": "merged",
+      "title": "terminal: Fix terminal split pane opening in wrong directory"
+    }
+  },
+  {
+    "id": "what-the-load",
+    "title": "WhatTheLoad",
+    "course": 4,
+    "date": "2026",
+    "type": "desktop",
+    "description": "A macOS menu bar diagnostics app for fast system visibility across network throughput, CPU, memory, Wi-Fi, disk, processes, timeline history, and battery.",
+    "stack": [
+      "Swift",
+      "macOS",
+      "Diagnostics",
+      "Menu Bar"
+    ],
+    "highlights": [
+      "Live menu bar network telemetry",
+      "System health tabs and smart alerts",
+      "Diagnostics bundle export"
+    ],
+    "github": "https://github.com/iamngoni/WhatTheLoad"
+  },
+  {
+    "id": "emufleet",
+    "title": "EmuFleet",
+    "course": 4,
+    "date": "2026",
+    "type": "desktop",
+    "description": "A Swift/Xcode desktop app exploring emulator fleet management, with dedicated app, unit test, and UI test targets.",
+    "stack": [
+      "Swift",
+      "macOS",
+      "Xcode",
+      "Emulators"
+    ],
+    "highlights": [
+      "Native Swift app structure",
+      "Unit and UI test targets",
+      "Focused emulator fleet workflow"
+    ],
+    "github": "https://github.com/iamngoni/EmuFleet"
+  },
+  {
+    "id": "memorai",
+    "title": "Memorai",
+    "course": 4,
+    "date": "2026",
+    "type": "service",
+    "description": "A local-first AI memory system with semantic search. It stores memories locally, exposes a REST API and CLI, and uses local embeddings through Ollama.",
+    "stack": [
+      "Rust",
+      "SurrealDB",
+      "Ollama",
+      "Semantic Search"
+    ],
+    "highlights": [
+      "Local-first semantic memory store",
+      "REST API and CLI access",
+      "Profile generation from stored memories"
+    ],
+    "github": "https://github.com/iamngoni/memorai"
+  },
+  {
+    "id": "mimir",
+    "title": "Mimir",
+    "course": 4,
+    "date": "2026",
+    "type": "service",
+    "description": "An MCP server that lets AI coding agents share session context. It parses Claude Code, Codex, and Gemini session files into structured summaries without storing extra data.",
+    "stack": [
+      "Rust",
+      "MCP",
+      "Codex",
+      "Claude Code"
+    ],
+    "highlights": [
+      "Cross-agent session discovery",
+      "Structured summaries from local session files",
+      "No storage layer and no LLM calls"
+    ],
+    "github": "https://github.com/iamngoni/mimir"
+  },
+  {
+    "id": "nexus",
+    "title": "Nexus",
+    "course": 4,
+    "date": "2026",
+    "type": "service",
+    "description": "A modern homelab dashboard built with Rust, Actix Web, HTMX, and Tailwind. It brings service health, system vitals, downloads, weather, and container logs into one live dashboard.",
+    "stack": [
+      "Rust",
+      "Actix Web",
+      "HTMX",
+      "Tailwind"
+    ],
+    "highlights": [
+      "Live-refreshing homelab widgets",
+      "Docker and qBittorrent integrations",
+      "System vitals and service health checks"
+    ],
+    "github": "https://github.com/iamngoni/nexus"
+  },
+  {
+    "id": "car-dash-2",
+    "title": "Car Dashboard 2",
+    "course": 3,
+    "date": "2024",
+    "type": "tablet",
+    "description": "An evolved version of the car dashboard concept with enhanced UI/UX, multiple deployment environments, and cross-platform support.",
+    "demo": "cardash2",
+    "github": "https://github.com/iamngoni/car_dash_2"
+  },
+  {
+    "id": "codecraft-solutions",
+    "title": "CodeCraft Solutions",
+    "course": 3,
+    "date": "2024",
+    "type": "web",
+    "description": "My software development company - delivering high-quality mobile and web applications for businesses across Africa and beyond.",
+    "site": "https://codecraftsolutions.co.za"
+  },
+  {
+    "id": "spirit-finder",
+    "title": "Spirit Finder",
+    "course": 3,
+    "date": "2024",
+    "type": "web",
+    "description": "A web application helping users discover and explore spirits and beverages.",
+    "site": "https://spirit-finder.com"
+  },
+  {
+    "id": "hullu-kinderpalliativ",
+    "title": "Hullu Kinderpalliativ",
+    "course": 3,
+    "date": "2024",
+    "type": "web",
+    "description": "Website for Hullu Kinderpalliativ, an organization dedicated to pediatric palliative care services.",
+    "site": "https://hullu-kinderpalliativ.org"
+  },
+  {
+    "id": "emerald-night-theme",
+    "title": "Emerald Night Theme",
+    "course": 3,
+    "date": "2024",
+    "type": "library",
+    "description": "A beautiful dark color scheme for the Zed code editor. Easy on the eyes with carefully selected emerald accent colors.",
+    "github": "https://github.com/iamngoni/emerald-night-theme",
+    "image": "/images/theme-preview.png"
+  },
+  {
+    "id": "vamboai",
+    "title": "VamboAI",
+    "course": 3,
+    "date": "2024",
+    "type": "library",
+    "description": "A Dart package providing access to the Vambo AI API for language identification and translation. Supports a wide range of African languages and beyond, enabling seamless language processing in Dart/Flutter applications.",
+    "package": "https://pub.dev/packages/vamboai",
+    "github": "https://github.com/iamngoni/vamboai",
+    "install": "dart pub add vamboai",
+    "usage": "import 'package:vamboai/vamboai.dart';\n\n// Initialize the client\nfinal vambo = VamboAI(apiKey: 'your-api-key');\n\n// Identify language in text\nfinal identification = await vambo.identify(\n  text: 'Mhoro, makadii?',\n);\n\n// Translate text between languages\nfinal translation = await vambo.translate(\n  text: 'Hello, how are you?',\n  targetLanguage: 'sn', // Shona\n);"
+  },
+  {
+    "id": "gitwhisper",
+    "title": "GitWhisper",
+    "say": "Writes your commit messages",
+    "course": 2,
+    "date": "2024",
+    "type": "cli",
+    "featured": true,
+    "description": "AI-powered Git commit message generator that whispers the perfect commit message for your changes. Takes the guesswork out of writing meaningful commit messages.",
+    "package": "https://pub.dev/packages/gitwhisper",
+    "github": "https://github.com/iamngoni/gitwhisper",
+    "terminal": [
+      "# Stage your changes",
+      "$ git add .",
+      "",
+      "# Let GitWhisper generate the perfect message",
+      "$ gitwhisper",
+      "",
+      "✨ Analyzing changes...",
+      "📝 Generated: feat(auth): add OAuth2 support with refresh tokens",
+      "",
+      "$ git commit -m \"feat(auth): add OAuth2 support with refresh tokens\""
+    ]
+  },
+  {
+    "id": "x-hwindi",
+    "title": "X Hwindi",
+    "course": 2,
+    "date": "2024",
+    "type": "mobile",
+    "description": "A Flutter application showcasing modern mobile development practices with multi-platform support for Android, iOS, web, and Windows.",
+    "demo": "hwindi",
+    "github": "https://github.com/iamngoni/x_hwindi"
+  },
+  {
+    "id": "ecocash-ui",
+    "title": "EcoCash UI",
+    "course": 2,
+    "date": "2024",
+    "type": "mobile",
+    "description": "A beautiful UI clone of Zimbabwe’s leading mobile money platform. Showcasing Flutter’s capability to recreate complex, production-grade mobile interfaces.",
+    "demo": "ecocash_ui",
+    "github": "https://github.com/iamngoni/ecocash_ui"
+  },
+  {
+    "id": "car-dash",
+    "title": "Car Dashboard",
+    "course": 2,
+    "date": "2024",
+    "type": "tablet",
+    "description": "An experimental car dashboard interface built with Flutter. Features a sleek, modern design optimized for tablet/landscape displays.",
+    "demo": "cardash",
+    "github": "https://github.com/iamngoni/car_dash"
+  },
+  {
+    "id": "chef-tkay",
+    "title": "Chef TKay",
+    "course": 2,
+    "date": "2024",
+    "type": "web",
+    "description": "Portfolio website for Chef TKay, showcasing culinary expertise and services.",
+    "site": "https://cheftkay.com"
+  },
+  {
+    "id": "lingua",
+    "title": "Lingua",
+    "course": 1,
+    "date": "Feb 2021",
+    "type": "mobile",
+    "description": "An innovative Flutter application designed to bridge communication gaps by translating words and letters into sign language. A valuable resource for enhancing accessibility and fostering inclusivity for the deaf and hard-of-hearing community.",
+    "demo": "lingua",
+    "github": "https://github.com/iamngoni/lingua"
+  },
+  {
+    "id": "dart-packages",
+    "title": "Dart Packages",
+    "course": 1,
+    "date": "2021-2024",
+    "type": "library",
+    "description": "14+ published packages on pub.dev including pesepay, handy_extensions, localregex, gitwhisper, vamboai, rope, wa_me, and more. Tools for payments, extensions, AI, and Flutter development.",
+    "package": "https://pub.dev/publishers/iamngoni.co.zw/packages",
+    "github": "https://github.com/iamngoni",
+    "install": "flutter pub add <package_name>",
+    "usage": "// Some of my published packages:\n// pesepay - African payment integration\n// handy_extensions - Dart utility extensions\n// localregex - Zimbabwean regex patterns\n// gitwhisper - AI commit messages\n// vamboai - Language translation\n// rope - Immutable rope data structure\n// wa_me - WhatsApp sharing\n// modest_pagination - Simple pagination\n\n// Visit pub.dev/publishers/iamngoni.co.zw"
+  },
+  {
+    "id": "shopperschoice",
+    "title": "Shopper’s Choice",
+    "course": 1,
+    "date": "Jul 2022",
+    "type": "mobile",
+    "description": "A revamp of the ShoppersChoice shopping platform app, showcasing modern Flutter UI design patterns and smooth user experience for e-commerce applications.",
+    "demo": "shoppers_choice"
+  },
+  {
+    "id": "marketstack",
+    "title": "MarketStack",
+    "course": 1,
+    "date": "Oct 2022",
+    "type": "mobile",
+    "description": "A simple yet powerful project to retrieve world stock market historical data from Marketstack and display it using candlestick charts. Built with Flutter and the BLoC pattern for clean state management.",
+    "demo": "marketstack",
+    "github": "https://github.com/iamngoni/marketstack_report"
+  },
+  {
+    "id": "parkade",
+    "title": "Parkade",
+    "course": 1,
+    "date": "Apr 2023",
+    "type": "mobile",
+    "description": "A dynamic and user-friendly solution for parking management and navigation. Assists users in locating free parking slots with real-time updates and manages parking tickets efficiently for a hassle-free experience.",
+    "demo": "parkade",
+    "github": "https://github.com/iamngoni/parkade"
+  }
+]

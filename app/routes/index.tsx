@@ -1,14 +1,46 @@
+//
+//  iamngoni.dev
+//  index.tsx
+//
+//  Created by Ngonidzashe Mangudya on 25/12/2026.
+//  Copyright (c) 2026 Codecraft Solutions.
+//
+/** The home page, from the tower at the top to the wall that is still being built at the end. */
 import { createFileRoute } from "@tanstack/react-router";
-import { MainScreen } from "~/components";
-import { siteUrl } from "~/lib/site";
+import { EightBirds } from "~/components/home/EightBirds";
+import { End } from "~/components/home/End";
+import { Hello } from "~/components/home/Hello";
+import { Opening } from "~/components/home/Opening";
+import { SevenJobs } from "~/components/home/SevenJobs";
+import { SixProjects } from "~/components/home/SixProjects";
+import { Words } from "~/components/home/Words";
+import { sum } from "~/lib/activity";
+import { readHome } from "~/lib/content";
+import { seo } from "~/lib/seo";
+import { defaultTitle, homeDescription } from "~/lib/site";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    links: [{ rel: "canonical", href: siteUrl }],
-  }),
+  loader: () => readHome(),
+  staleTime: 600_000,
+  head: ({ loaderData }) =>
+    seo({ whole: defaultTitle, description: homeDescription(loaderData?.today), path: "/" }),
   component: Home,
 });
 
 function Home() {
-  return <MainScreen />;
+  const { today, year, posts, poems } = Route.useLoaderData();
+  const total = sum(year.counts);
+  return (
+    <>
+      <main id="page">
+        <Opening total={total} />
+        <Hello today={today} />
+        <SixProjects />
+        <EightBirds />
+        <SevenJobs today={today} />
+        <Words posts={posts} poems={poems} />
+      </main>
+      <End total={total} />
+    </>
+  );
 }

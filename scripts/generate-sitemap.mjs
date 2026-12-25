@@ -1,3 +1,14 @@
+//
+//  iamngoni.dev
+//  generate-sitemap.mjs
+//
+//  Created by Ngonidzashe Mangudya on 25/12/2026.
+//  Copyright (c) 2026 Codecraft Solutions.
+//
+/**
+ * Writes public/sitemap.xml before every build: the pages, every project, and every post and poem that is
+ * listed. Plain JavaScript without packages, because it runs wherever the site is built.
+ */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5,6 +16,7 @@ import { fileURLToPath } from "node:url";
 const rootDir = fileURLToPath(new URL("../", import.meta.url));
 const blogDir = join(rootDir, "content", "blog");
 const poetryDir = join(rootDir, "content", "poetry");
+const projectsPath = join(rootDir, "content", "projects.json");
 const siteConfigPath = join(rootDir, "app", "lib", "site.ts");
 const sitemapPath = join(rootDir, "public", "sitemap.xml");
 
@@ -136,9 +148,14 @@ async function getPoems() {
   return getEntries(poetryDir, ".md");
 }
 
+async function getProjects() {
+  return JSON.parse(await readFile(projectsPath, "utf8"));
+}
+
 async function main() {
-  const [siteUrl, posts, poems] = await Promise.all([
+  const [siteUrl, projects, posts, poems] = await Promise.all([
     getSiteUrl(),
+    getProjects(),
     getPosts(),
     getPoems(),
   ]);
@@ -154,6 +171,11 @@ async function main() {
       changefreq: "weekly",
       priority: "1.0",
     }),
+    entry("/code", { changefreq: "weekly", priority: "0.9" }),
+    ...projects.map(({ id }) =>
+      entry(`/code/${id}`, { changefreq: "monthly", priority: "0.7" }),
+    ),
+    entry("/experience", { changefreq: "monthly", priority: "0.8" }),
     entry("/blog", {
       lastmod: latestPostDate,
       changefreq: "weekly",

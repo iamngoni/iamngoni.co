@@ -1,17 +1,20 @@
+//
+//  iamngoni.dev
+//  app.config.ts
+//
+//  Created by Ngonidzashe Mangudya on 25/12/2026.
+//  Copyright (c) 2026 Codecraft Solutions.
+//
+/** How the site is built, and which addresses Cloudflare answers without starting the worker. */
 import mdx from "@mdx-js/rollup";
 import { defineConfig } from "@tanstack/react-start/config";
 import { cloudflare } from "unenv";
 import tsConfigPaths from "vite-tsconfig-paths";
-import {
-  markdownRehypePlugins,
-  markdownRemarkPlugins,
-} from "./app/lib/markdown";
+import { markdown } from "./app/lib/markdown";
 
+/** The posts are also read as plain text, to count their words. */
 function mdxWithoutRawImports() {
-  const plugin = mdx({
-    rehypePlugins: markdownRehypePlugins,
-    remarkPlugins: markdownRemarkPlugins,
-  });
+  const plugin = mdx(markdown);
   const transform = plugin.transform;
 
   return {

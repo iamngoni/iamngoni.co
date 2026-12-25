@@ -31,3 +31,6 @@ node_modules
 
 # Playwright
 .playwright-cli/
+
+# Says where the code of each project lives
+content/activity/*.local.json

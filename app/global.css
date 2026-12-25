@@ -1,485 +1,653 @@
-@import url("https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap");
-
+/*
+ *  iamngoni.dev
+ *  global.css
+ *
+ *  Created by Ngonidzashe Mangudya on 25/12/2026.
+ *  Copyright (c) 2026 Codecraft Solutions.
+ *
+ *  The look of the site: paper, graphite, and light blue for what can be pressed or comes next.
+ *  Small marks are pictures from app/marks (scripts/draw-marks.ts draws them), so they are there
+ *  before any script runs. Everything bigger is drawn by app/pencil on canvases under the words.
+ */
 @tailwind base;
 @tailwind components;
-@tailwind utilities;
+
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("/fonts/familjen.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("/fonts/familjen-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Site Mono";
+  src: url("/fonts/mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Site Mono";
+  src: url("/fonts/mono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+/* Takes the same room, so that nothing moves when the real letters arrive */
+@font-face {
+  font-family: "Familjen Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 94.1%;
+  ascent-override: 108.9%;
+  descent-override: 23.9%;
+  line-gap-override: 0%;
+}
 
 @layer base {
-    html {
-        --deployment-revision: "2026-07-28-rollback";
-        scroll-behavior: smooth;
-    }
+  :root {
+    color-scheme: light;
+    /* The space beside the content, one unit of the wide layout, and one of the phone's */
+    --edge: clamp(20px, 5vw, 44px);
+    --u: 1px;
+    --scene: var(--u);
+    --p: calc(min(100vw, 560px) / 402);
+  }
 
-    body {
-        @apply bg-portfolio-ivory text-portfolio-ink font-sans antialiased;
+  @media (min-width: 900px) {
+    :root {
+      --edge: 9.4444vw;
+      --u: calc(min(100vw, 1440px) / 1440);
     }
+  }
 
-    ::selection {
-        @apply bg-portfolio-copper/25 text-portfolio-ink;
+  @media (min-width: 1440px) {
+    :root {
+      --edge: calc((100vw - 1168px) / 2);
     }
+  }
 
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-        width: 6px;
+  /* On very wide screens only the two big scenes go on growing */
+  @media (min-width: 2000px) {
+    :root {
+      --scene: calc(100vw / 2000);
     }
+  }
 
-    ::-webkit-scrollbar-track {
-        @apply bg-portfolio-paper;
-    }
+  html {
+    @apply bg-paper;
+    -webkit-text-size-adjust: 100%;
+    /* Anchors stop a little below the upper edge of the window */
+    scroll-padding-top: 32px;
+  }
 
-    ::-webkit-scrollbar-thumb {
-        @apply bg-portfolio-copper/30 rounded-full;
-    }
+  html:has(dialog[open], .app-room.open) {
+    overflow: hidden;
+  }
 
-    ::-webkit-scrollbar-thumb:hover {
-        @apply bg-portfolio-copper/50;
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
     }
+  }
+
+  body {
+    @apply bg-paper font-sans text-[17px] leading-normal text-ink antialiased lg:text-[18px];
+    font-feature-settings: "kern", "liga";
+  }
+
+  ::selection {
+    background: rgb(58 146 220 / 0.24);
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.sky");
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
 }
 
-@layer components {
-    .font-display {
-        font-weight: 600;
-        letter-spacing: -0.03em;
-    }
+/* Not in a layer, so that Tailwind neither drops these nor makes variants of them. The utilities come after. */
 
-    .gradient-text {
-        @apply text-portfolio-copper;
-        background: none;
-        -webkit-text-fill-color: currentColor;
-    }
+/* ---- Drawings: two canvases under the words of a part of the page */
 
-    .glow-border {
-        @apply border border-portfolio-copper/30;
-        box-shadow:
-            0 18px 45px -30px hsl(148 42% 18% / 0.28),
-            inset 0 0 0 1px hsl(31 54% 45% / 0.06);
-    }
-
-    .glow-text {
-        text-shadow: 0 1px 0 hsl(40 38% 92% / 0.75);
-    }
-
-    .cyber-card {
-        @apply bg-portfolio-paper/60 backdrop-blur-sm border border-portfolio-line rounded-lg;
-        box-shadow: 0 18px 45px -30px hsl(148 42% 18% / 0.24);
-    }
-
-    /* Large device frame */
-    .device-frame {
-        @apply relative bg-portfolio-ink rounded-[3rem] p-3;
-        box-shadow:
-            0 0 0 3px hsl(148 22% 13%),
-            0 0 0 6px hsl(148 15% 22%),
-            0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    }
-
-    .device-frame::before {
-        content: "";
-        @apply absolute top-6 left-1/2 -translate-x-1/2 w-24 h-6 bg-portfolio-ink rounded-full;
-    }
-
-    .device-screen {
-        @apply rounded-[2.5rem] overflow-hidden bg-white;
-        aspect-ratio: 9/19.5;
-    }
-
-    /* Smaller device frame for sidebar */
-    .device-frame-small {
-        @apply relative bg-portfolio-ink rounded-[2.5rem] p-2.5;
-        width: 280px;
-        box-shadow:
-            0 0 0 2px hsl(148 22% 13%),
-            0 0 0 4px hsl(148 15% 22%),
-            0 20px 40px -10px rgba(0, 0, 0, 0.6);
-    }
-
-    .device-frame-small::before {
-        content: "";
-        @apply absolute top-4 left-1/2 -translate-x-1/2 w-20 h-5 bg-portfolio-ink rounded-full z-10;
-    }
-
-    .device-screen-small {
-        @apply rounded-[2rem] overflow-hidden bg-white;
-        height: 580px;
-    }
-
-    /* Tablet frame for tablet previews */
-    .tablet-frame {
-        @apply relative bg-portfolio-ink rounded-[1.5rem] p-3;
-        width: 100%;
-        max-width: 100%;
-        height: 100%;
-        max-height: 100%;
-        box-shadow:
-            0 0 0 2px hsl(148 22% 13%),
-            0 0 0 4px hsl(148 15% 22%),
-            0 20px 40px -10px rgba(0, 0, 0, 0.6);
-    }
-
-    .tablet-frame::before {
-        content: "";
-        @apply absolute top-1/2 -translate-y-1/2 right-2 w-2 h-12 bg-portfolio-moss/50 rounded-full;
-    }
-
-    .tablet-screen {
-        @apply rounded-[1rem] overflow-hidden bg-white w-full h-full;
-    }
-
-    /* Tablet frame rotated - for mobile bottom sheet */
-    /* The frame stays portrait but the iframe inside is rotated to show landscape content */
-    .tablet-frame-rotated {
-        @apply relative bg-portfolio-ink rounded-[1.5rem] p-3;
-        width: calc(100vw - 2rem);
-        max-width: 400px;
-        height: calc(100vh - 12rem);
-        max-height: 600px;
-        box-shadow:
-            0 0 0 2px hsl(148 22% 13%),
-            0 0 0 4px hsl(148 15% 22%),
-            0 20px 40px -10px rgba(0, 0, 0, 0.6);
-    }
-
-    .tablet-frame-rotated::before {
-        content: "";
-        @apply absolute top-1/2 -translate-y-1/2 right-2 w-2 h-12 bg-portfolio-moss/50 rounded-full;
-    }
-
-    .tablet-screen-rotated {
-        @apply rounded-[1rem] overflow-hidden bg-white w-full h-full relative;
-    }
-
-    .tablet-iframe-rotated {
-        position: absolute;
-        transform: rotate(-90deg);
-        transform-origin: center center;
-        /* Rotated iframe: width/height are swapped, sized to fill the container */
-        width: calc(100vh - 14rem);
-        max-width: 574px;
-        height: calc(100vw - 3.5rem);
-        max-height: 374px;
-        top: 50%;
-        left: 50%;
-        transform: rotate(-90deg) translate(-50%, -50%);
-        transform-origin: top left;
-    }
-
-    /* Browser frame for web previews */
-    .browser-frame {
-        @apply bg-portfolio-ivory rounded-lg overflow-hidden border border-portfolio-line;
-        width: 100%;
-        max-width: 100%;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        box-shadow: 0 18px 45px -28px hsl(148 42% 18% / 0.3);
-    }
-
-    .browser-header {
-        @apply flex items-center px-4 py-3 bg-portfolio-paper/80 border-b border-portfolio-line;
-        flex-shrink: 0;
-    }
-
-    .browser-content {
-        @apply bg-white;
-        flex: 1;
-        min-height: 0;
-    }
-
-    /* Terminal frame for CLI previews */
-    .terminal-frame {
-        @apply bg-[#111a14] rounded-lg overflow-hidden border border-portfolio-forest/25;
-        width: 100%;
-        max-width: 400px;
-        box-shadow: 0 18px 45px -28px hsl(148 42% 18% / 0.34);
-    }
-
-    .terminal-header {
-        @apply flex items-center px-4 py-3 bg-[#17231b] border-b border-portfolio-forest/25;
-    }
-
-    .terminal-content {
-        @apply p-4 bg-[#0f1813] text-[#d4ded0] min-h-[200px];
-    }
-
-    /* Code frame for library examples */
-    .code-frame {
-        @apply bg-[#111a14] rounded-lg overflow-hidden border border-portfolio-forest/25;
-        width: 100%;
-        max-width: 400px;
-        box-shadow: 0 18px 45px -28px hsl(148 42% 18% / 0.34);
-    }
-
-    .code-header {
-        @apply px-4 py-2 bg-[#17231b] border-b border-portfolio-forest/25;
-    }
-
-    .code-content {
-        @apply p-4 bg-[#0f1813] overflow-x-auto;
-        max-height: 250px;
-    }
-
-    /* PR/Contribution frame */
-    .pr-frame {
-        @apply bg-portfolio-ivory rounded-lg overflow-hidden border border-portfolio-line;
-        box-shadow: 0 18px 45px -24px hsl(148 42% 18% / 0.28);
-    }
-
-    .blog-content {
-        @apply text-portfolio-soft;
-    }
-
-    .blog-content h1,
-    .blog-content h2,
-    .blog-content h3,
-    .blog-content h4 {
-        @apply font-bold tracking-tight text-portfolio-ink;
-    }
-
-    .blog-content h1 {
-        @apply mt-12 mb-5 text-4xl;
-    }
-
-    .blog-content h2 {
-        @apply mt-12 mb-5 text-3xl;
-    }
-
-    .blog-content h3 {
-        @apply mt-10 mb-4 text-2xl;
-    }
-
-    .blog-content h4 {
-        @apply mt-8 mb-3 text-xl;
-    }
-
-    .blog-content p {
-        @apply my-5 text-base leading-8 text-portfolio-soft;
-    }
-
-    .blog-content a {
-        @apply text-portfolio-forest underline decoration-portfolio-copper/30 underline-offset-4 transition-colors hover:text-portfolio-copper;
-    }
-
-    .blog-content strong {
-        @apply text-portfolio-ink font-semibold;
-    }
-
-    .blog-content em {
-        @apply text-portfolio-ink;
-    }
-
-    .blog-content del {
-        @apply text-portfolio-soft/60;
-    }
-
-    .blog-content ul,
-    .blog-content ol {
-        @apply my-6 space-y-3 pl-6 text-portfolio-soft;
-    }
-
-    .blog-content ul {
-        @apply list-disc;
-    }
-
-    .blog-content ol {
-        @apply list-decimal;
-    }
-
-    .blog-content li {
-        @apply leading-8;
-    }
-
-    .blog-content li:has(input[type="checkbox"]) {
-        list-style: none;
-    }
-
-    .blog-content input[type="checkbox"] {
-        @apply mr-3 h-4 w-4 rounded border-portfolio-line bg-portfolio-paper accent-portfolio-forest;
-    }
-
-    .blog-content blockquote {
-        @apply my-8 border-l-2 border-portfolio-copper/60 bg-portfolio-paper/50 py-1 pl-5 pr-4 text-portfolio-soft;
-    }
-
-    .blog-content blockquote p {
-        @apply my-3;
-    }
-
-    .blog-content code {
-        @apply rounded border border-portfolio-line bg-portfolio-paper/70 px-1.5 py-0.5 font-mono text-sm text-portfolio-ink;
-    }
-
-    .blog-content pre {
-        @apply my-8 overflow-x-auto rounded-lg border border-portfolio-forest/25 bg-[#122017] p-5 shadow-[0_18px_60px_hsl(148_42%_18%/0.18)];
-    }
-
-    .blog-content .blog-code-block {
-        @apply relative my-8;
-    }
-
-    .blog-content .blog-code-block pre {
-        @apply my-0 pr-14;
-    }
-
-    .blog-content pre code {
-        @apply block min-w-full border-0 bg-transparent p-0 text-sm leading-7 text-[#d4ded0];
-        tab-size: 2;
-    }
-
-    .blog-content pre code.hljs {
-        @apply bg-transparent text-[#d4ded0];
-    }
-
-    .blog-content .hljs-keyword,
-    .blog-excerpt .hljs-keyword,
-    .blog-content .hljs-built_in,
-    .blog-excerpt .hljs-built_in,
-    .blog-content .hljs-selector-tag,
-    .blog-excerpt .hljs-selector-tag,
-    .blog-content .hljs-doctag,
-    .blog-excerpt .hljs-doctag,
-    .blog-content .hljs-type,
-    .blog-excerpt .hljs-type {
-        @apply text-[#e3b36f];
-    }
-
-    .blog-content .hljs-title,
-    .blog-excerpt .hljs-title,
-    .blog-content .hljs-section,
-    .blog-excerpt .hljs-section,
-    .blog-content .hljs-function .hljs-title,
-    .blog-excerpt .hljs-function .hljs-title,
-    .blog-content .hljs-class .hljs-title,
-    .blog-excerpt .hljs-class .hljs-title {
-        @apply text-[#9fc5a9];
-    }
-
-    .blog-content .hljs-string,
-    .blog-excerpt .hljs-string,
-    .blog-content .hljs-attr,
-    .blog-excerpt .hljs-attr,
-    .blog-content .hljs-attribute,
-    .blog-excerpt .hljs-attribute,
-    .blog-content .hljs-template-tag,
-    .blog-excerpt .hljs-template-tag {
-        @apply text-[#c7d4bd];
-    }
-
-    .blog-content .hljs-number,
-    .blog-excerpt .hljs-number,
-    .blog-content .hljs-literal,
-    .blog-excerpt .hljs-literal,
-    .blog-content .hljs-variable,
-    .blog-excerpt .hljs-variable,
-    .blog-content .hljs-template-variable,
-    .blog-excerpt .hljs-template-variable,
-    .blog-content .hljs-regexp,
-    .blog-excerpt .hljs-regexp {
-        @apply text-[#e9c88f];
-    }
-
-    .blog-content .hljs-comment,
-    .blog-excerpt .hljs-comment,
-    .blog-content .hljs-quote,
-    .blog-excerpt .hljs-quote {
-        @apply text-[#778277] italic;
-    }
-
-    .blog-content .hljs-meta,
-    .blog-excerpt .hljs-meta,
-    .blog-content .hljs-symbol,
-    .blog-excerpt .hljs-symbol,
-    .blog-content .hljs-bullet,
-    .blog-excerpt .hljs-bullet,
-    .blog-content .hljs-link,
-    .blog-excerpt .hljs-link {
-        @apply text-[#a6b59e];
-    }
-
-    .blog-content .hljs-deletion,
-    .blog-excerpt .hljs-deletion {
-        @apply text-red-300;
-    }
-
-    .blog-content .hljs-addition,
-    .blog-excerpt .hljs-addition {
-        @apply text-[#c7d4bd];
-    }
-
-    .blog-content table {
-        @apply my-8 w-full overflow-hidden rounded-lg border border-portfolio-line text-left text-sm;
-        border-collapse: separate;
-        border-spacing: 0;
-    }
-
-    .blog-content th {
-        @apply border-b border-portfolio-line bg-portfolio-paper/80 px-4 py-3 font-semibold text-portfolio-ink;
-    }
-
-    .blog-content td {
-        @apply border-b border-portfolio-line/70 px-4 py-3 text-portfolio-soft;
-    }
-
-    .blog-content tr:last-child td {
-        @apply border-b-0;
-    }
-
-    .blog-content hr {
-        @apply my-10 border-portfolio-line;
-    }
-
-    .blog-excerpt {
-        display: -webkit-box;
-        overflow: hidden;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 3;
-    }
-
-    .blog-excerpt p {
-        @apply m-0;
-    }
-
-    .blog-excerpt a {
-        @apply text-portfolio-forest underline decoration-portfolio-copper/30 underline-offset-4;
-    }
-
-    .blog-excerpt code {
-        @apply rounded border border-portfolio-line bg-portfolio-paper/70 px-1 py-0.5 font-mono text-[0.85em] text-portfolio-ink;
-    }
-
-    .blog-excerpt pre {
-        @apply mt-3 overflow-hidden rounded-md border border-portfolio-forest/25 bg-[#122017] p-3;
-    }
-
-    .blog-excerpt pre code {
-        @apply block min-w-full border-0 bg-transparent p-0 text-xs leading-5 text-[#d4ded0];
-        tab-size: 2;
-    }
-
-    .blog-excerpt pre code.hljs {
-        @apply bg-transparent text-[#d4ded0];
-    }
-
-    .poetry-content {
-        @apply text-portfolio-ink;
-    }
-
-    .poetry-content .poetry-stanza {
-        @apply my-7 text-lg leading-9 text-portfolio-ink md:text-xl md:leading-[2.25rem];
-        white-space: pre-line;
-        font-feature-settings: "liga", "clig", "kern";
-    }
-
-    .poetry-content .poetry-stanza:first-child {
-        @apply mt-0;
-    }
-
-    .poetry-content .poetry-stanza:last-child {
-        @apply mb-0;
-    }
+.drawing {
+  position: relative;
+  isolation: isolate;
 }
 
-@layer utilities {
-    .text-balance {
-        text-wrap: balance;
-    }
+.drawing > canvas {
+  position: absolute;
+  z-index: -1;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* A heading that the pencil writes. Until then its own letters are only just there. When the pencil
+   comes too late, they stay in ink until the drawn ones are finished. */
+.pencil .drawn {
+  color: rgb(38 38 42 / 0.13);
+}
+.drawn[data-drawn] {
+  color: transparent;
+}
+.drawn[data-plain] {
+  color: inherit;
+}
+.drawn::selection {
+  color: theme("colors.ink");
+}
+
+.title {
+  @apply font-bold;
+  font-size: calc(var(--small) * var(--p));
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 900px) {
+  .title {
+    font-size: calc(var(--big) * var(--u));
+    line-height: 1.16;
+  }
+}
+
+/* ---- What can be pressed */
+
+/* The lines are drawn once and long. Their ends stay as they are, and as much of the middle as fits is between them. */
+.link,
+.place,
+.opens,
+.group:hover .opens-late,
+.post a {
+  border: 0 solid transparent;
+  border-image: url("./marks/link.png") 0 18 16 18 / 0 9px 8px 9px repeat;
+}
+.link:hover,
+.opens:hover,
+a:hover > .opens,
+.group:hover .opens,
+.post a:hover {
+  border-image-source: url("./marks/link-on.png");
+}
+
+.link {
+  @apply relative inline-block font-semibold;
+  margin-inline: -3px;
+  padding: 0 3px 7px;
+}
+
+/* The way to a page. The one that is open is bold and has its line. */
+.place {
+  @apply relative inline-block font-medium;
+  margin-inline: -3px;
+  padding: 0 3px 7px;
+  border-image-source: none;
+}
+.place:hover {
+  border-image-source: url("./marks/title.png");
+}
+.place[aria-current="page"] {
+  @apply font-bold;
+  border-image-source: url("./marks/link.png");
+}
+
+/* A title that opens something: a thin line under every row of it */
+.opens,
+.group:hover .opens-late {
+  margin-inline: -3px;
+  padding: 0 3px 0.16em;
+  border-image-source: url("./marks/title.png");
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The one that is open or being read: a blue chevron in front of it instead of a line below */
+.here {
+  margin-left: -17px;
+  padding-left: 17px;
+  background: url("./marks/chevron-here.png") 0 0.36em / 15px 14px no-repeat;
+}
+@media (min-width: 900px) {
+  .here {
+    margin-left: -24px;
+    padding-left: 24px;
+  }
+}
+
+.button {
+  @apply relative isolate inline-flex h-[50px] items-center justify-center whitespace-nowrap px-6 font-semibold lg:h-[54px] lg:px-7;
+  background: url("./marks/hatch.png") 0 0 / 256px 66px repeat-x;
+}
+.button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 16px solid transparent;
+  border-image: url("./marks/button.png") 48 / 16px / 7px stretch;
+}
+.button:hover {
+  background-image: url("./marks/hatch-on.png");
+}
+/* A button that waits is only dashed */
+.button[aria-disabled="true"],
+.button:disabled {
+  @apply cursor-default text-soft;
+  background: none;
+}
+.button[aria-disabled="true"]::before,
+.button:disabled::before {
+  border-width: 13px;
+  border-image: url("./marks/waiting.png") 39 / 13px / 1px round;
+}
+
+/* While something starts, blue strokes fill the button as far as it has come */
+.button[aria-disabled="true"] {
+  background:
+    linear-gradient(90deg, transparent var(--share, 0%), theme("colors.paper") var(--share, 0%)),
+    url("./marks/hatch.png") 0 0 / 256px 66px repeat-x;
+}
+
+/* Where an app runs: the screen of the drawn phone, the whole window of a real one, or the whole screen */
+.app-room {
+  border-radius: var(--corner);
+}
+.app-room.open,
+.app-room:fullscreen {
+  @apply bg-paper;
+  border-radius: 0;
+}
+.app-room:fullscreen > img {
+  display: none;
+}
+.app-room.open {
+  position: fixed;
+  inset: 0;
+  animation: appear 0.24s ease-out;
+}
+.app-room.open::before {
+  content: "";
+  position: absolute;
+  inset: 46px 0 auto;
+  z-index: 1;
+  height: 5px;
+  background: url("./marks/rule.png") 0 0 / 100% 5px no-repeat;
+  pointer-events: none;
+}
+/* The part of the page with an open app lies over everything else */
+.drawing:has(.app-room.open) {
+  z-index: 50;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Where a terminal waits for the next command */
+.cursor {
+  @apply inline-block h-[17px] w-[9px] align-[-3px];
+  background: url("./marks/hatch-on.png") 0 0 / 256px 66px;
+}
+
+.field {
+  @apply relative block h-[54px] lg:h-[56px];
+  background: url("./marks/foot.png") 5px calc(100% - 3px) / 300px 7px repeat-x;
+}
+.field::before,
+.slip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 16px solid transparent;
+  border-image: url("./marks/ring.png") 48 / 16px / 3px stretch;
+  pointer-events: none;
+}
+.field[data-wrong] {
+  background: none;
+}
+.field[data-wrong]::before {
+  border-image-source: url("./marks/wrong.png");
+}
+.field input {
+  @apply absolute inset-0 h-full w-full bg-transparent pl-[18px] font-semibold placeholder:font-normal placeholder:text-soft;
+  font-size: inherit;
+  caret-color: theme("colors.sky");
+  outline: none;
+}
+
+/* A small slip of paper beside what is pointed at */
+.slip {
+  @apply absolute z-20 whitespace-nowrap bg-paper px-[15px] py-2 text-[15px] leading-[1.45];
+  pointer-events: none;
+}
+
+/* Chosen with the keyboard: a ring of blue pencil around it */
+.ring-focus {
+  outline: none;
+}
+.ring-focus::after,
+.field:has(input:focus)::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 16px solid transparent;
+  pointer-events: none;
+}
+.ring-focus:focus-visible::after,
+.field:has(input:focus)::after {
+  border-image: url("./marks/ring.png") 48 / 16px / 3px stretch;
+}
+
+/* Fingers need more room than the words take */
+@media (pointer: coarse) {
+  .reach::before {
+    content: "";
+    position: absolute;
+    inset: -11px -9px;
+  }
+}
+
+/* ---- Lines and lists */
+
+.rule {
+  background: url("./marks/rule.png") 0 0 / 100% 5px no-repeat;
+}
+.guide {
+  background: url("./marks/guide.png") 0 0 / 100% 5px no-repeat;
+}
+
+.chevrons > li {
+  padding-left: 26px;
+  background: url("./marks/chevron.png") 0 calc(0.75em - 7px) / 15px 14px no-repeat;
+}
+
+/* ---- A post */
+
+.post {
+  @apply text-[17.5px] leading-[1.6] lg:text-[19px] lg:leading-[1.65];
+}
+.post > * + * {
+  margin-top: 1.05em;
+}
+.post h2 {
+  @apply text-[25px] font-bold leading-[1.25] lg:text-[30px];
+  margin-top: 2.1em;
+  text-wrap: balance;
+}
+.post h3 {
+  @apply text-[19px] font-bold leading-[1.3] lg:text-[22px];
+  margin-top: 1.7em;
+  text-wrap: balance;
+}
+.post h2 + *,
+.post h3 + * {
+  margin-top: 0.7em;
+}
+/* On a phone the narrow wall covers the upper edge of the screen */
+.post h2 {
+  scroll-margin-top: 44px;
+}
+.post strong {
+  @apply font-bold;
+}
+.post a {
+  @apply font-semibold;
+  margin-inline: -2px;
+  padding: 0 2px 3px;
+  border-image-source: url("./marks/title.png");
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.post :not(pre) > code {
+  @apply font-mono;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.post ul > li,
+.post ol > li {
+  padding-left: 26px;
+}
+.post ul > li {
+  background: url("./marks/chevron.png") 0 calc(0.8em - 7px) / 15px 14px no-repeat;
+}
+.post li + li {
+  margin-top: 0.42em;
+}
+.post ol {
+  list-style: decimal inside;
+}
+
+.post > figure {
+  margin-block: 26px;
+}
+
+/* Code is cut into a stone that is a little wider than the text. A long line runs on to its edge, and
+   on a phone past the edge of the screen. */
+.code {
+  --side: 12px;
+  --past: 12px;
+  margin-inline: calc(-1 * var(--side)) calc(-1 * var(--past));
+}
+.code.long {
+  --past: calc(var(--edge) + 30px);
+}
+.code > div {
+  padding: 13px var(--past) 20px var(--side);
+}
+.code pre {
+  @apply font-mono text-[13.5px] leading-[1.6];
+  margin-top: 15px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: theme("colors.faint") transparent;
+}
+.code.long pre {
+  margin-right: calc(-1 * var(--edge));
+}
+.code pre > code {
+  display: inline-block;
+  min-width: 100%;
+}
+.code.long pre > code {
+  padding-right: 48px;
+}
+.code pre[data-more] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
+}
+.code .hljs-comment,
+.code .hljs-quote {
+  @apply text-soft;
+}
+
+@media (min-width: 900px) {
+  .post h2 {
+    scroll-margin-top: 0;
+  }
+  .code,
+  .code.long {
+    --side: 22px;
+    --past: 22px;
+  }
+  .code pre {
+    @apply text-[14px];
+    margin-top: 9px;
+  }
+  .code.long pre {
+    margin-right: calc(-1 * var(--past) + 4px);
+  }
+}
+
+/* A table. On a phone every row of it is a few lines, each under the name of its column. */
+.post table,
+.post thead,
+.post tbody,
+.post th,
+.post td {
+  display: block;
+  text-align: left;
+}
+.post table {
+  @apply text-[16px] leading-[1.45];
+  margin-block: 28px;
+}
+.post thead {
+  @apply sr-only;
+}
+.post tbody tr {
+  display: block;
+  margin-inline: -4px;
+  padding: 14px 4px 15px;
+  background: url("./marks/rule.png") 0 0 / 100% 5px no-repeat;
+}
+.post tbody tr:last-child {
+  background:
+    url("./marks/rule.png") 0 0 / 100% 5px no-repeat,
+    url("./marks/rule.png") 0 100% / 100% 5px no-repeat;
+}
+.post td:first-child {
+  @apply font-bold;
+}
+.post td:first-child code {
+  font: inherit;
+}
+.post td + td {
+  margin-top: 7px;
+}
+.post td + td::before {
+  @apply block text-[15px] text-soft;
+  content: attr(data-label);
+}
+
+@media (min-width: 900px) {
+  .post table {
+    @apply text-[16.5px];
+  }
+  .post thead {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+  .post tr,
+  .post tbody tr,
+  .post tbody tr:last-child {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: 22px;
+    margin-inline: -4px;
+    padding: 14px 4px 15px;
+    background: url("./marks/rule.png") 0 100% / 100% 5px no-repeat;
+  }
+  .post thead tr {
+    padding: 0 4px 14px;
+    background:
+      url("./marks/rule.png") 0 100% / 100% 5px no-repeat,
+      url("./marks/rule.png") -30px calc(100% - 3px) / calc(100% + 60px) 5px no-repeat;
+  }
+  .post th {
+    @apply text-[16px] font-bold leading-[1.35];
+  }
+  .post td:first-child {
+    @apply font-normal;
+  }
+  .post td:first-child code {
+    @apply font-mono text-[0.9em];
+  }
+  .post td + td {
+    margin-top: 0;
+  }
+  .post td + td::before {
+    content: none;
+  }
+}
+
+/* The tower beside a post: as high as the window has room for, and in the middle of it */
+.reading {
+  --tall: clamp(260px, calc(100svh - 290px), calc(500 * var(--u)));
+  top: max(52px, calc((100svh - var(--tall) - 90px) / 2));
+  margin-top: clamp(150px, calc(100svh - var(--tall) - 130px), 300px);
+}
+
+/* ---- A poem */
+
+.verse-line {
+  position: relative;
+  display: block;
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+}
+
+/* The wall beside a poem: its ground lies near the lower edge of the window, wherever the page is */
+.growing {
+  --ground: min(calc(100svh - 96px), 800px);
+  --high: min(calc(430 * var(--u) * var(--shape)), calc(var(--ground) - 130px));
+  top: calc(var(--ground) - var(--high));
+  margin-top: calc(var(--ground) - var(--high));
+}
+
+/* A mark in the margin at the line that is being read */
+@media (min-width: 900px) {
+  .verse-line[data-here]::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: 4px;
+    bottom: 4px;
+    width: 5px;
+    background: url("./marks/margin.png") 0 0 / 5px 100% no-repeat;
+  }
+}
+
+@tailwind utilities;
+
+@media print {
+  .pencil .drawn,
+  .drawn[data-drawn] {
+    color: inherit;
+  }
+  .drawing > canvas {
+    display: none;
+  }
+}
+
+/* People who choose their own colours get words instead of drawings on paper */
+@media (forced-colors: active) {
+  .pencil .drawn,
+  .drawn[data-drawn] {
+    color: CanvasText;
+  }
+  .drawing > canvas {
+    display: none;
+  }
+  .link,
+  .opens,
+  .post a {
+    text-decoration: underline;
+  }
+  .button,
+  .field {
+    border: 1px solid;
+  }
 }
