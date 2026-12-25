@@ -30,7 +30,8 @@ export function Opening({ year, part, total }: { year: Year; part: Part; total: 
       className="px-edge pt-[99px] lg:h-[calc(1000*var(--scene))] lg:pt-[calc(142*var(--u))]"
       aria-labelledby="talk"
     >
-      <div className="relative z-[1]">
+      {/* Only the words are in the way of a pointer, not the room beside them: the stones there answer to it */}
+      <div className="pointer-events-none relative z-[1] lg:w-fit [&>*]:pointer-events-auto">
         <Title as="h1" id="talk" big={84} small={44}>
           {[
             { text: "Talk is cheap.", look: "outline", from: 0.05, lasts: 0.36 },
@@ -38,7 +39,7 @@ export function Opening({ year, part, total }: { year: Year; part: Part; total: 
           ]}
         </Title>
         <p className="mt-[18px] max-w-[374px] lg:mt-[calc(47*var(--u))]">{wallInWords(total)}</p>
-        <div className="mt-5 flex items-center gap-7 max-[359px]:gap-4 lg:mt-[35px] lg:gap-8">
+        <div className="mt-5 flex w-fit items-center gap-7 max-[359px]:gap-4 lg:mt-[35px] lg:gap-8">
           <Link to="/code" className="button ring-focus">
             Show me the code
           </Link>
