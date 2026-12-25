@@ -26,7 +26,7 @@ const fit = ({ width, room }: Place) => {
 export function Portrait() {
   return (
     <Art
-      className="-mx-edge h-[calc(497*var(--p))] lg:absolute lg:left-[calc(50%-710*var(--u))] lg:top-0 lg:mx-0 lg:h-[calc(780*var(--u))] lg:w-[calc(800*var(--u))]"
+      className="-mx-edge h-[calc(497*var(--p))] lg:absolute lg:left-[calc(50%-710*var(--u))] lg:top-[calc(28*var(--u))] lg:mx-0 lg:h-[calc(780*var(--u))] lg:w-[calc(800*var(--u))]"
       label={`A pencil portrait of ${siteName}, with short hair, glasses and a light polo shirt.`}
       pieces={[{ part: "portrait", options: fit, seed: 61, lasts: 3.4 }]}
     />

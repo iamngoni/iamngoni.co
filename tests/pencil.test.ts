@@ -15,6 +15,7 @@ import { buffersOf, make, prepare, type Job, type Parts } from "../app/pencil/ma
 import { makeClosing } from "../app/pencil/makers/closing";
 import { makeOpening } from "../app/pencil/makers/opening";
 import { laidAt, layRuin, type RuinPlan } from "../app/pencil/makers/ruin";
+import { gaps, layStairs, steppedAt, type StairsPlan, type Step } from "../app/pencil/makers/stairs";
 import { monthAngle, planPoint, RINGS, wallAt, type PlanShape } from "../app/pencil/enclosure";
 import { builtAt, doneAt, fitPoem, layPoem, lineDoneAt, radiusAt, risenAt } from "../app/pencil/measure";
 import { Random } from "../app/pencil/random";
@@ -158,6 +159,55 @@ test("a ruin has no stone in the bands, none past its ends, and grows from its f
   );
 });
 
+const boxesInRow = fc.array(fc.tuple(real(0, 480), real(4, 120)), { maxLength: 6 }).map((all) => all.map(([x, wide]) => [x, 0, x + wide, 20] as const));
+
+test("what is left of a row lies between its stones and fills it with them", async () => {
+  await fc.assert(
+    fc.property(boxesInRow, real(0, 500), (boxes, x) => {
+      const free = gaps(0, 500, boxes, 10);
+      free.forEach(([a, b], i) => assert.ok(b - a > 3 && a >= 0 && b <= 500 && (i === 0 || a >= free[i - 1][1])));
+      const taken = boxes.some(([a, , b]) => x > a && x < b);
+      const inGap = free.some(([a, b]) => x > a && x < b);
+      assert.ok(!(taken && inGap), "a small stone would lie on a big one");
+      // Only what is too narrow for a stone may stay empty
+      if (!taken && !inGap) assert.ok(boxes.some(([a, , b]) => Math.abs(a - x) <= 3 || Math.abs(b - x) <= 3) || x <= 3 || x >= 497);
+      assert.deepEqual(gaps(0, 500, boxes, 30), [[0, 500]]);
+    }),
+  );
+});
+
+test("stairs have stones under every step, none in the air or on a named one, and are drawn on the way down", async () => {
+  const plan = fc.record({
+    wide: fc.array(fc.integer({ min: 100, max: 260 }), { minLength: 1, maxLength: 7 }),
+    course: fc.integer({ min: 10, max: 17 }),
+    rise: fc.integer({ min: 3, max: 7 }),
+    foot: fc.integer({ min: 8, max: 14 }),
+  });
+  await fc.assert(
+    fc.property(plan, fc.nat(999), real(0, 1), real(0, 1), ({ wide, course, rise, foot }, seed, along, down) => {
+      let at = 0;
+      const own = wide.map((w, i): Step => [i ? at : -40, (at += w), i * rise * course]);
+      const ground = ((wide.length - 1) * rise + foot) * course;
+      const named = own.map(([x0, , y], i) => [(i ? x0 : 0) + 12, y, (i ? x0 : 0) + 80, y + 4 * course] as const);
+      const stairs: StairsPlan = { paper: [0, at], steps: own, ground, course, named, deep: [18, -11] };
+      const stones = layStairs(new Random(seed), stairs);
+      const under = own.map(() => 0);
+      for (let i = 0; i < stones.count; i++) {
+        const [x, y] = stones.middle(i);
+        const step = own.findIndex(([a, b]) => x >= a - course && x < b);
+        assert.ok(step >= 0 && y < ground, "every stone belongs to a step");
+        assert.ok(y > own[step][2] - 1 || y > (own[step + 1]?.[2] ?? 0) - 1, "none lies in the air");
+        assert.ok(!named.some(([a, b, c, d]) => x > a + 1 && x < c - 1 && y > b + 1 && y < d - 1), `one lies on a name at ${x}, ${y}`);
+        under[step] += 1;
+      }
+      assert.ok(under.every((count) => count > 3));
+      const [x, y] = [at * along, ground * down];
+      const when = steppedAt(stairs, x, y);
+      assert.ok(when > 0 && when < 0.9 && steppedAt(stairs, x + 5, y) >= when && steppedAt(stairs, x, y + 5) >= when);
+    }),
+  );
+});
+
 test("the plan finds the wall under a point again", async () => {
   const plan: PlanShape = { x: 300, y: 280, size: 250, months: 76 };
   await fc.assert(
@@ -238,6 +288,17 @@ const EXAMPLES: { [K in keyof Parts]: Parts[K] } = {
   closed: door,
   through: door,
   breach: { from: 0, to: 400, ground: 300, height: 220, gap: [130, 270], course: 16, fallen: 9, scale: 0.8 },
+  stairs: {
+    paper: [0, 400],
+    steps: [[-40, 180, 60], [180, 400, 135]],
+    ground: 330,
+    course: 15,
+    named: [[20, 60, 120, 120], [190, 135, 300, 195]],
+    niche: [40, 210, 170, 330],
+    shelf: 290,
+    deep: [18, -11],
+  },
+  machine: { machine: "mini", scale: 0.5, x: 60, ground: 60 },
   ruin: { paper: [0, 400], from: -20, to: 380, fallen: [0, 40], course: 11, ground: 130, bands: [[20, 30, 320, 70]], way: 1 },
   laptop: { screen: [40, 30, 360, 230] },
   handset: { screen: [40, 30, 200, 376] },

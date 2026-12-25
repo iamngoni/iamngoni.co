@@ -10,6 +10,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { EightBirds } from "~/components/home/EightBirds";
 import { End } from "~/components/home/End";
 import { Hello } from "~/components/home/Hello";
+import { HowIWork } from "~/components/home/HowIWork";
 import { Opening } from "~/components/home/Opening";
 import { Products } from "~/components/home/Products";
 import { SevenJobs } from "~/components/home/SevenJobs";
@@ -37,6 +38,7 @@ function Home() {
       <main id="page">
         <Opening year={year} part={first} total={total} />
         <Products />
+        <HowIWork />
         <Hello today={today} />
         <EightBirds />
         <SevenJobs today={today} />

@@ -18,6 +18,10 @@ export interface StoneLook {
   seed?: number;
   from?: number;
   wait?: number;
+  /** It is laid by scrolling, see stage.ts. */
+  scroll?: readonly [number, number];
+  /** Its whole face is shaded, under the words as well. */
+  full?: boolean;
   /** Only a trace of it is left, because a filter leaves it out. */
   gone?: boolean;
   /** It is not there yet, only drawn in blue. */
@@ -27,7 +31,7 @@ export interface StoneLook {
 /** Draws the stone around an element. `picked` fills it with blue. */
 export function useStone(
   ref: RefObject<HTMLElement | null>,
-  { tone = 0.3, seed = 1, from, wait, gone = false, next = false }: StoneLook,
+  { tone = 0.3, seed = 1, from, wait, scroll, full, gone = false, next = false }: StoneLook,
   picked = false,
 ): void {
   usePiece(
@@ -39,6 +43,7 @@ export function useStone(
           options: (place: Place) => ({
             tone,
             words: wordsIn(place),
+            full,
             at: 0,
             lasts: 0.75,
             ...(next && { lead: BLUE }),
@@ -46,6 +51,7 @@ export function useStone(
           seed,
           from,
           wait,
+          scroll,
           lasts: 0.45,
         },
   );

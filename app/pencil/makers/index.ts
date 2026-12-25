@@ -38,6 +38,7 @@ import {
 } from "./ground";
 import { canWrite, drawLetters, type Lettering } from "./letters";
 import { makeOpening, type StoneDrawing } from "./opening";
+import { drawMachine, type Machine } from "./machines";
 import { makePassage } from "./passage";
 import {
   drawBreach,
@@ -52,6 +53,7 @@ import { drawPlan, drawWall, type PlanStyle } from "./plan";
 import { drawPoemLine, drawPoemRest, drawPoemStones, drawPoemWall } from "./poem";
 import { drawPortrait, type PortraitFile } from "./portrait";
 import { drawRuin, type RuinPlan } from "./ruin";
+import { drawStairs, type StairsPlan } from "./stairs";
 import { drawRest, drawTower } from "./tower";
 
 /** How a big drawing is made to fit: its size, how thick its lines get, and where it begins. */
@@ -106,6 +108,10 @@ export interface Parts {
   breach: Breach & { scale?: number };
   /** A piece of wall that something stands on. */
   ruin: RuinPlan;
+  /** Steps of a stair, from the side or from the front, and an opening in a wall. */
+  stairs: StairsPlan;
+  /** A computer that stands on something. */
+  machine: { machine: Machine; scale: number; x: number; ground: number };
   laptop: { screen: Box };
   /** `bare` leaves the grass at its feet out. */
   handset: { screen: Box; tablet?: boolean; bare?: boolean };
@@ -275,6 +281,9 @@ const MAKERS: { [K in PartName]: Maker<K> } = {
     placed(sheet, seed, { scale, y: own.ground }, (big) => drawBreach(big, { ...own, ground: 0 })),
   laptop: (sheet, { screen }) => drawLaptop(sheet, screen),
   ruin: (sheet, options) => drawRuin(sheet, options),
+  stairs: (sheet, options) => drawStairs(sheet, options),
+  machine: (sheet, { machine, scale, x, ground }, { seed }) =>
+    placed(sheet, seed, { scale, thin: Math.max(0.5, scale ** 0.6), x, y: ground, shortest: 0 }, (own) => drawMachine(own, machine)),
   handset: (sheet, { screen, tablet, bare }) => drawHandset(sheet, screen, tablet, bare),
   app: (sheet, { file, screen: [x, y, x1], tablet, corner }, { seed }) => {
     const picture = fileOf<PictureFile>(file);

@@ -9,7 +9,7 @@
  * Stones seen straight from the front. The pages lay them out with real text; this module only draws
  * the stone around a name, rows of small ones, and the blue that shows what is pointed at.
  */
-import { GREY, type Lead } from "./leads";
+import { BLUE, GREY, type Lead } from "./leads";
 import type { Random } from "./random";
 import { both, box, either, outline, without, type Box, type Shape } from "./shape";
 import type { Sheet } from "./sheet";
@@ -62,8 +62,10 @@ export interface SlabStyle {
   /** From light to dark granite, 0 to 1. */
   tone?: number;
   lead?: Lead;
-  /** Where its name stands. No shading goes there. */
+  /** Where its name stands. No shading goes there, */
   words?: Box;
+  /** unless the whole face is dark: then light strokes lie under the name as well. */
+  full?: boolean;
   rough?: number;
   width?: number;
 }
@@ -73,7 +75,7 @@ const boxOf = (b: Box) => box(b[0], b[1], b[2], b[3]);
 
 /** A big stone, heavy below and on its left, with room for a name. */
 export function slab(sheet: Sheet, place: Box, style: SlabStyle = {}): void {
-  const { at = 0.5, lasts = 0.02, ink = 1, tone = 0.3, lead = GREY, words, rough = 1, width = 1.35 } = style;
+  const { at = 0.5, lasts = 0.02, ink = 1, tone = 0.3, lead = GREY, words, full, rough = 1, width = 1.35 } = style;
   const random = sheet.random;
   const [x0, y0, x1, y1] = place;
   const w = x1 - x0;
@@ -140,7 +142,10 @@ export function slab(sheet: Sheet, place: Box, style: SlabStyle = {}): void {
     when: at + lasts,
     lasts: lasts * 0.1,
   });
-  if (tone > 0.45) {
+  if (full && words) {
+    fillAround(sheet, place, words, { press: ink * 0.62, lead, when: at + lasts, lasts: lasts * 0.1 });
+    sheet.hatch(face, { angle: -56, gap: 5, press: ink * 0.13, width: 1.6, inset: 1.2, when: at + lasts, lasts: lasts * 0.1 });
+  } else if (tone > 0.45) {
     // A darker stone has light strokes over all of it, but never through the words
     sheet.hatch(clear(face, 8), {
       angle: -56,
@@ -184,9 +189,16 @@ export function trace(sheet: Sheet, place: Box): void {
   });
 }
 
-/** Blue strokes over a stone that get lighter towards its name, so that no hard edge is left around it. */
-export function fillAround(sheet: Sheet, place: Box, words: Box, press = 0.62): void {
-  const first = sheet.length;
+interface FillStyle {
+  press?: number;
+  lead?: Lead;
+  when?: number;
+  lasts?: number;
+}
+
+/** Strokes over a stone that get lighter towards its name, so that no hard edge is left around it. */
+export function fillAround(sheet: Sheet, place: Box, words: Box, style: FillStyle = {}): void {
+  const { press = 0.62, lead = BLUE, when = 0, lasts = 0.1 } = style;
   const face = boxOf(place);
   const rings: readonly (readonly [number | null, number, number])[] = [
     [null, 40, 1],
@@ -206,10 +218,11 @@ export function fillAround(sheet: Sheet, place: Box, words: Box, press = 0.62): 
       width: 1.9,
       inset: 0.4,
       vary: 0.3,
-      lasts: 0.1,
+      when,
+      lasts,
+      lead,
     });
   }
-  sheet.tint(first);
 }
 
 /** The blue outline of the stone that is pointed at. */

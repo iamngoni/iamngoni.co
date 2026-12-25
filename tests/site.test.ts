@@ -31,6 +31,8 @@ import {
 } from "../app/lib/projects";
 import { missing, seo } from "../app/lib/seo";
 import { isModuleImportError, refreshAfterStaleAssetError } from "../app/lib/stale-assets";
+import { machines, ownTools, steps } from "../app/lib/steps";
+import { MACHINES } from "../app/pencil/makers/machines";
 import { fc } from "./pinned";
 
 const root = new URL("../", import.meta.url);
@@ -134,6 +136,16 @@ test("nine products come first, each with its picture, its drawing and its year"
   // Nothing is left over from a product that is no longer there
   const names = products.flatMap(({ screens }) => screens);
   assert.deepEqual(sketches.sort(), names.map((name) => `${name}.json`).sort());
+});
+
+test("six steps lead to a release, and the five tools I made myself have a page", () => {
+  assert.equal(steps.length, 6);
+  const tools = steps.flatMap((step) => step.tools);
+  assert.equal(new Set(tools.map(({ name }) => name)).size, tools.length);
+  assert.ok(steps.every(({ title, tools: own }) => title && own.length) && tools.every(({ name, does }) => name && does));
+  assert.equal(ownTools.length, 5, "the page says how many there are");
+  for (const { name, own } of ownTools) assert.equal(projectOf(own!)?.title, name);
+  assert.deepEqual(machines.map(({ machine }) => machine).sort(), Object.keys(MACHINES).sort());
 });
 
 test("eight apps have a bird each", () => {

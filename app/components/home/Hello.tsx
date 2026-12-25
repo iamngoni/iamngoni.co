@@ -20,7 +20,7 @@ const TONE = [0.32, 0.2, 0.44, 0.26, 0.5, 0.18, 0.36, 0.28];
 export function Hello({ today }: { today: string }) {
   return (
     <Drawing
-      className="px-edge pt-[30px] lg:min-h-[calc(860*var(--u))] lg:pb-14 lg:pt-[calc(54*var(--u))]"
+      className="px-edge pt-10 lg:min-h-[calc(888*var(--u))] lg:pb-14 lg:pt-[calc(82*var(--u))]"
       aria-labelledby="hello"
     >
       <Portrait />
