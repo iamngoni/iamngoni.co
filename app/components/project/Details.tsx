@@ -6,9 +6,11 @@
 //  Copyright (c) 2026 Codecraft Solutions.
 //
 /** What a project does, what it is built with, and its last 52 weeks. Projects only show what they have. */
+import type { CSSProperties } from "react";
 import { weeksOf, weekStart, yearInWords } from "~/lib/activity";
 import { addDays } from "~/lib/dates";
 import type { Project } from "~/lib/projects";
+import { toothHeight } from "~/pencil/measure";
 import { Drawing } from "../pencil/Drawing";
 import { Stone } from "../pencil/Stone";
 import { Title } from "../pencil/Title";
@@ -56,6 +58,14 @@ export function BuiltWith({ stack }: { stack: readonly string[] }) {
   );
 }
 
+/** How much higher the weeks stand here than on the home page, on a wide screen and on a phone. */
+const HIGH = [2.5, 1.35] as const;
+/** As much room above the band as its highest week needs. The band itself is drawn smaller on a phone. */
+const roomFor = (weeks: readonly number[]) => {
+  const highest = toothHeight(Math.max(...weeks));
+  return { "--wide": 18 + HIGH[0] * highest, "--phone": 67 + 0.62 * HIGH[1] * highest } as CSSProperties;
+};
+
 export function LastYear({ project: { id, title, github } }: { project: Project }) {
   const weeks = weeksOf(id);
   if (!weeks) return null;
@@ -74,8 +84,9 @@ export function LastYear({ project: { id, title, github } }: { project: Project 
       <WeekBand
         project={id}
         name={title}
-        high={[2.5, 1.35]}
-        className="mt-3 h-[138px] lg:h-[calc(230*var(--u))]"
+        high={HIGH}
+        className="mt-3 h-[calc(var(--phone)*1px)] lg:h-[calc(var(--wide)*var(--u))]"
+        style={roomFor(weeks)}
         lasts={1.8}
         way={commits}
         does="see them on GitHub"

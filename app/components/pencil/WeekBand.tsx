@@ -9,7 +9,7 @@
  * A project's last 52 weeks as a band of chevrons, and the names of the months below it. Whoever points
  * at a tooth gets to know its week.
  */
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { amount, monthsOnBand, sum, weekInWords, weeksOf, weekStart } from "~/lib/activity";
 import { weekFrom } from "~/lib/dates";
 import { toothHeight, WEEK } from "~/pencil/measure";
@@ -22,6 +22,7 @@ interface BandProps {
   name: string;
   /** Its size and its place. */
   className: string;
+  style?: CSSProperties;
   from?: number;
   lasts?: number;
   seed?: number;
@@ -33,7 +34,7 @@ interface BandProps {
 }
 
 export function WeekBand(props: BandProps) {
-  const { project, name, className, from, lasts = 1.1, seed = 66, high = [1, 1], way, does } = props;
+  const { project, name, className, style, from, lasts = 1.1, seed = 66, high = [1, 1], way, does } = props;
   const [pointed, point] = useState<Pointed>();
   const weeks = weeksOf(project);
   if (!weeks) return null;
@@ -56,7 +57,7 @@ export function WeekBand(props: BandProps) {
   });
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative ${className}`} style={style}>
       <Art
         className="absolute inset-0"
         label={`${name}: ${amount(sum(weeks))} commits in the last 52 weeks, at most ${amount(Math.max(...weeks))} in one.`}
