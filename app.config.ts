@@ -50,6 +50,7 @@ export default defineConfig({
             "/apps/*",
             "/images/*",
             "/fonts/*",
+            "/share/*",
             "/poetry",
             "/poetry/*",
           ],
