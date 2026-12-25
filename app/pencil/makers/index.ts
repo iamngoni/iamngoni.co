@@ -37,6 +37,7 @@ import {
   type GroundStyle,
   type PathPlan,
 } from "./ground";
+import { drawCorridor } from "./corridor";
 import { drawFaces } from "./faces";
 import { canWrite, drawLetters, type Lettering } from "./letters";
 import { makeOpening, type StoneDrawing } from "./opening";
@@ -97,6 +98,8 @@ export interface Parts {
   faces: { shape: PlanShape; walls: Wall[]; high: number };
   wall: { shape: PlanShape; wall: Wall; stone?: number };
   passage: Fit;
+  /** The same passage rolled out flat, to walk through it. */
+  corridor: Record<never, never>;
   portrait: { file: string; scale: number; x: number; y: number };
   tower: { plan: TowerPlan; ink?: number; /** Drawn this much larger first, for fine lines. */ fine?: number };
   towerRest: { plan: TowerPlan; laid: number };
@@ -258,6 +261,7 @@ const MAKERS: { [K in PartName]: Maker<K> } = {
   wall: (sheet, { shape, wall, stone }) => drawWall(sheet, shape, wall, { stone, lead: BLUE }),
   passage: (sheet, { scale, thin, x, y }, { width, height }) =>
     sheet.join(makePassage(), { scale, thin, x, y, within: [-8, -8, width + 8, height + 8] }),
+  corridor: (sheet) => drawCorridor(sheet),
   portrait: (sheet, { file, scale, x, y }, { seed }) =>
     placed(sheet, seed, { scale, thin: scale, x, y, shortest: 0 }, (own) =>
       drawPortrait(own, fileOf<PortraitFile>(file), scale),

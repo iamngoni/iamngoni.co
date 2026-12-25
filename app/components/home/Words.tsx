@@ -9,20 +9,14 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { shortDate } from "~/lib/dates";
-import type { Place } from "~/pencil/stage";
-import { Art, Drawing } from "../pencil/Drawing";
-import { Perch } from "../pencil/Perch";
+import { Drawing } from "../pencil/Drawing";
 import { Title } from "../pencil/Title";
+import { Passage } from "./Passage";
 
 interface WordsProps {
   posts: readonly { slug: string; title: string; date: string; minutes: number }[];
   poems: readonly { slug: string; title: string; opening: readonly string[] }[];
 }
-
-const passage = ({ width }: Place) => {
-  const scale = width / 400;
-  return { scale, thin: scale < 0.95 ? 0.94 : 1, x: 0, y: 0 };
-};
 
 export function Words({ posts, poems }: WordsProps) {
   return (
@@ -44,14 +38,7 @@ export function Words({ posts, poems }: WordsProps) {
           </li>
         ))}
       </Side>
-      <Art
-        className="relative mx-auto mb-[68px] mt-8 h-[calc(560*var(--p))] w-[calc(360*var(--p))] lg:my-0 lg:mt-[calc(20*var(--u))] lg:h-[calc(660*var(--u))] lg:w-full"
-        label="A pencil drawing of the narrow passage between two high walls at Great Zimbabwe."
-        pieces={[{ part: "passage", options: passage, lasts: 2.4 }]}
-      >
-        <Perch className="left-[10%] top-[4%]" />
-        <Perch className="left-[52%] top-[96%]" />
-      </Art>
+      <Passage className="mx-auto mb-[68px] mt-8 h-[calc(560*var(--p))] w-[calc(360*var(--p))] lg:my-0 lg:mt-[calc(20*var(--u))] lg:h-[calc(660*var(--u))] lg:w-full" />
       <Side
         id="verses"
         lines={["Verses from", "the quiet hours"]}

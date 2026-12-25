@@ -275,6 +275,7 @@ const EXAMPLES: { [K in keyof Parts]: Parts[K] } = {
   faces: { shape: plan, walls: [wall], high: 60 },
   wall: { shape: plan, wall },
   passage: { scale: 0.8, x: 0, y: 0 },
+  corridor: {},
   portrait: { file: "portrait.json", scale: 0.5, x: 0, y: 0 },
   tower: { plan: tower, fine: 1.6 },
   towerRest: { plan: tower, laid: 9 },

@@ -16,7 +16,8 @@ import { POINT_BYTES, type PackedStrokes } from "./strokes";
 
 /**
  * Turns two neighbouring points of a stroke into a piece of a line. `place` is a function in the language of
- * the graphics card: where a point is in the picture, how deep in it, and 1 when it can be seen.
+ * the graphics card: where a point is in the picture, how deep in it, and 1 when it can be seen. It may set
+ * `wide` and `soft`, for lines that are thinner or lighter far away.
  */
 export const vertexOf = (place: string) => `#version 300 es
 precision highp float;
@@ -34,7 +35,8 @@ flat out vec4 press;      // half width and pressure at both ends
 flat out vec4 way;        // length, start, end, blue or not
 flat out vec2 tips;       // 1 where the stroke begins or ends here
 
-float blue;
+float blue, time;
+float wide = 1., soft = 1.;
 ${place}
 
 vec2 across(vec2 d) { return vec2(-d.y, d.x); }
@@ -50,7 +52,11 @@ void main() {
   int startPlace = int(startLead.a * 255. + .5);
   int stopPlace = int(stopLead.a * 255. + .5);
   blue = startLead.b;
-  vec4 from = place(start.xy), to = place(stop.xy);
+  time = start.z;
+  vec4 to = place(stop.xy);
+  vec2 last = vec2(wide, soft);
+  vec4 from = place(start.xy);
+  vec2 first = vec2(wide, soft);
   if ((startPlace & 2) != 0 || from.w * to.w < .5) { gl_Position = vec4(2., 2., 2., 1.); spot = vec2(0.); press = way = vec4(0.); tips = vec2(0.); return; }
 
   vec2 a = from.xy, b = to.xy, d = b - a;
@@ -58,7 +64,7 @@ void main() {
   d = len > 1e-4 ? d / len : vec2(1., 0.);
   vec2 n = across(d);
   float side = (gl_VertexID & 1) == 0 ? -1. : 1.;
-  vec2 half_ = vec2(startLead.r, stopLead.r) * 255. / 64. * ratio;
+  vec2 half_ = vec2(startLead.r * first.x, stopLead.r * last.x) * 255. / 64. * ratio;
   tips = vec2((startPlace & 1) != 0 ? 1. : 0., (stopPlace & 2) != 0 ? 1. : 0.);
 
   vec2 p;
@@ -71,7 +77,7 @@ void main() {
     if (tips.y > .5) { p = b + d * w + n * side * w; spot = vec2(side * w, len + w); }
     else { p = b + joint(n, place(after).xy - b) * side * w; spot = vec2(side * w, len); }
   }
-  press = vec4(half_, startLead.g, stopLead.g);
+  press = vec4(half_, startLead.g * first.y, stopLead.g * last.y);
   way = vec4(len, start.z, stop.z, startLead.b);
   vec2 clip = (p - origin) / size * 2. - 1.;
   gl_Position = vec4(clip.x, -clip.y, gl_VertexID < 2 ? from.z : to.z, 1.);

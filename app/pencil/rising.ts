@@ -12,12 +12,12 @@
  */
 import { monthAngle, planPoint, planTower, RINGS, START, TURN, type PlanShape, type Wall } from "./enclosure";
 import { clamp, ease } from "./field";
-import { TOOTH_SIZE } from "./lead";
 import { COURSES, ENDS, STRIP } from "./makers/faces";
 import type { PlanStyle } from "./makers/plan";
+import { filled, PAPER, near, paperOn, pointAt, programOf } from "./model";
 import { FRAGMENT, vertexOf } from "./renderer";
 import { theStage } from "./stage";
-import { POINT_BYTES, type PackedStrokes } from "./strokes";
+import type { PackedStrokes } from "./strokes";
 
 /** How high the walls and the tower are, as shares of the plan's size. */
 const HIGH = 0.3;
@@ -136,11 +136,6 @@ void main() {
   vec2 clip = at.xy * ratio / size * 2. - 1.;
   gl_Position = vec4(clip.x, -clip.y, at.z, 1.);
 }`;
-const PAPER = `#version 300 es
-precision highp float;
-out vec4 color;
-void main() { color = vec4(${[248, 248, 246].map((v) => glsl(v / 255)).join(", ")}, 1.); }`;
-
 /** The angle of both ends of a wall, each with the distance from the middle at which it begins. */
 function endsOf(plan: PlanShape, { from, to, ring }: Wall): [number, number, number, number] {
   const [face, thick] = RINGS[ring];
@@ -256,15 +251,7 @@ export class Rising {
     const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: true, premultipliedAlpha: true });
     if (!gl) return false;
     this.gl = gl;
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, TOOTH_SIZE, TOOTH_SIZE, 0, gl.RED, gl.UNSIGNED_BYTE, paper);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LEQUAL);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.polygonOffset(2, 6);
+    paperOn(gl, paper);
 
     const body = programOf(gl, BODY, PAPER);
     const over = programOf(gl, vertexOf(TOPS), FRAGMENT);
@@ -348,64 +335,9 @@ export class Rising {
     for (const { program, buffer, count } of this.lines) {
       use(program);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      for (const [i, size, type, whole, offset] of [
-        [0, 2, gl.FLOAT, false, 0],
-        [1, 3, gl.FLOAT, false, POINT_BYTES],
-        [2, 4, gl.UNSIGNED_BYTE, true, POINT_BYTES + 12],
-        [3, 3, gl.FLOAT, false, 2 * POINT_BYTES],
-        [4, 4, gl.UNSIGNED_BYTE, true, 2 * POINT_BYTES + 12],
-        [5, 2, gl.FLOAT, false, 3 * POINT_BYTES],
-      ] as const) {
-        gl.enableVertexAttribArray(i);
-        gl.vertexAttribDivisor(i, 1);
-        gl.vertexAttribPointer(i, size, type, whole, POINT_BYTES, offset);
-      }
+      pointAt(gl);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     }
     gl.depthMask(true);
   }
-}
-
-function filled(gl: WebGL2RenderingContext, data: AllowSharedBufferSource): WebGLBuffer | null {
-  const buffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-  return buffer;
-}
-
-function programOf(gl: WebGL2RenderingContext, ...sources: readonly [vertex: string, fragment: string]): WebGLProgram | null {
-  const program = gl.createProgram();
-  sources.forEach((source, i) => {
-    const shader = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER);
-    if (!shader) return;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  });
-  gl.linkProgram(program);
-  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
-  if (!gl.isContextLost()) {
-    console.warn("The enclosure did not rise:", gl.getProgramInfoLog(program));
-  }
-  return null;
-}
-
-/** Comes when an element is less than a window away. */
-function near(element: HTMLElement, signal: AbortSignal): Promise<void> {
-  return new Promise((done) => {
-    const watch = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        watch.disconnect();
-        done();
-      },
-      { rootMargin: "100% 0px" },
-    );
-    watch.observe(element);
-    signal.addEventListener("abort", () => {
-      watch.disconnect();
-      done();
-    });
-  });
 }
