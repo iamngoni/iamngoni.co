@@ -183,7 +183,13 @@ export function Mbira({ today, onMean, className = "" }: MbiraProps) {
     const spot: Box = by === "touch" ? [x - 14, begin[1] * scale, x + 14, y + 14] : [x - 14, y - 40, x + 14, y + 14];
     const page: Box = [12 - left, 8 - top, document.documentElement.clientWidth - 12 - left, innerHeight - 8 - top];
     const { offsetWidth, offsetHeight, style } = slip.current;
-    const [a, b] = slipAt(spot, [offsetWidth, offsetHeight], page, document.documentElement.clientWidth >= 900);
+    const size = [offsetWidth, offsetHeight] as const;
+    // Whoever plays with the names may not see the key any more. Then it lies at the name.
+    const name = names.current[meant]!.getBoundingClientRect();
+    const [a, b] =
+      y > page[1] && y < page[3]
+        ? slipAt(spot, size, page, document.documentElement.clientWidth >= 900)
+        : slipAt([name.left - left, name.top - top, name.right - left, name.bottom - top], size, page);
     style.transform = `translate(${Math.round(a)}px, ${Math.round(b)}px)`;
   });
 
@@ -256,15 +262,21 @@ export function Mbira({ today, onMean, className = "" }: MbiraProps) {
         {pointed && <Told ref={slip} skill={skills[pointed.index]} keys={by === "keys"} />}
       </div>
       <p className="mt-1.5 text-[15px] leading-[1.45] text-soft print:hidden sm:text-center">A mbira dzavadzimu in its gourd, tuned to nyamaropa.</p>
-      <ul data-mbira aria-label="The keys, from the deepest to the highest" className="mt-5 flex flex-wrap gap-x-4 gap-y-1 lg:gap-y-0" onKeyDown={walk}>
+      <ul
+        data-mbira
+        role="toolbar"
+        aria-label="The keys, from the deepest to the highest"
+        className="mt-5 flex flex-wrap gap-x-4 gap-y-1 lg:gap-y-0 [@media(pointer:coarse)]:gap-y-0"
+        onKeyDown={walk}
+      >
         {skills.map(({ name }, i) => (
-          <li key={name}>
+          <li key={name} role="none">
             <button
               ref={(it) => void (names.current[i] = it)}
               type="button"
               tabIndex={i === kept ? 0 : -1}
               aria-label={`${name}: ${usedIn(skills[i])}`}
-              className={`reach ring-focus relative py-1 ${i === meant ? "text-deep" : ""}`}
+              className={`reach ring-focus relative py-1 [--reach:0_-8px] [@media(pointer:coarse)]:min-h-[44px] ${i === meant ? "text-deep" : ""}`}
               onPointerEnter={({ pointerType }) => pointerType === "mouse" && (prepare(true), point({ index: i, by: "mouse" }))}
               onPointerLeave={({ pointerType }) => pointerType === "mouse" && by === "mouse" && point(undefined)}
               onFocus={({ currentTarget }) => {
@@ -290,7 +302,7 @@ function Told({ skill, keys, ref }: { skill: Skill; keys: boolean; ref: React.Re
     <div ref={ref} aria-hidden="true" className="slip left-0 top-0">
       <strong className="block text-[17px] leading-[1.35]">{skill.name}</strong>
       <span className="block">{usedIn(skill)}</span>
-      {keys && <span className="block text-soft">Press Enter to hear it</span>}
+      {keys && <span className="block text-soft">Enter plays it, the arrow keys go on</span>}
     </div>
   );
 }

@@ -196,6 +196,8 @@
   letter-spacing: -0.012em;
   text-wrap: balance;
   overflow-wrap: break-word;
+  /* A link can lead the keyboard here, but there is nothing to press */
+  outline: none;
 }
 
 @media (min-width: 900px) {
@@ -425,7 +427,8 @@ a:hover > .opens,
 
 /* The small slip of paper that says what is pointed at */
 .slip {
-  @apply absolute z-20 whitespace-nowrap rounded-[7px] bg-paper px-[15px] py-2 text-[15px] leading-[1.45];
+  /* One line for each part of it, unless that is longer than a phone is wide */
+  @apply absolute z-20 w-max max-w-[calc(100vw-24px)] rounded-[7px] bg-paper px-[15px] py-2 text-[15px] leading-[1.45];
   pointer-events: none;
 }
 
@@ -472,13 +475,13 @@ a:hover > .opens,
   }
 }
 
-/* Fingers need more room than the words take */
+/* Fingers need more room than the words take. Where rows lie close to each other, --reach says how much there is. */
 @media (pointer: coarse) {
   .reach::before,
   a.opens::before {
     content: "";
     position: absolute;
-    inset: min(-9px, calc((100% - 44px) / 2));
+    inset: var(--reach, min(-9px, calc((100% - 44px) / 2)));
   }
 }
 

@@ -42,8 +42,8 @@ const FIRST = 25.5;
 const NEXT = 18.9;
 /** The way its wheels take for a quarter of a turn. */
 const QUARTER = 1.22;
-/** Where the engine stands on a page on which nothing may move: all coaches are on the bridge. */
-export const REST = 0.6;
+/** How far it has come on a page on which nothing may move: all coaches are on the bridge, and in the window of a phone. */
+export const restIn = (room: number, wide: number) => (wide > room ? 0.5 : 0.6);
 
 /** The engine and its coaches when so much of the way is done, and which drawing shows its wheels. */
 export function trainAt(share: number) {
@@ -53,6 +53,15 @@ export function trainAt(share: number) {
     places: [at, ...steps.map((_, i) => at + FIRST + NEXT * i)],
     phase: ((Math.floor((FROM - at) / QUARTER) % 4) + 4) % 4,
   };
+}
+
+/**
+ * How far a picture that is `wide` is moved in a window with less `room`: the middle of the coaches stays in the middle
+ * of that, so the names of all six can be read. There is never a gap at an edge.
+ */
+export function asideFor(places: readonly number[], room: number, wide: number): number {
+  const middle = (onRail(places[1]).x + onRail(places[places.length - 1]).x) / 2;
+  return clamp(room / 2 - (middle / UNITS) * wide, Math.min(0, room - wide), 0);
 }
 
 /** Its chimney, measured from the middle of the engine, and how high that is. */

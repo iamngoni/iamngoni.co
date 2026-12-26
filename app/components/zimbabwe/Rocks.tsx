@@ -52,13 +52,15 @@ export function Rocks({ className = "" }: { className?: string }) {
     let frame = 0;
     let last = 0;
     let all = false;
+    const at = scene.current!;
+    const heading = at.closest("section")?.querySelector("h2") ?? at;
     const wanted = () => {
-      const { top, width } = scene.current!.getBoundingClientRect();
-      const k = width / WIDTH;
-      return all ? rocks.length : wantedAt(top + GROUND * k, innerHeight, (GROUND - rocks[LAST].y - TOP[1]) * k);
+      const { top, width } = at.getBoundingClientRect();
+      const down = top + (GROUND * width) / WIDTH;
+      return all ? rocks.length : wantedAt(down, innerHeight, down - heading.getBoundingClientRect().top);
     };
     const show = () => {
-      const k = scene.current!.clientWidth / WIDTH;
+      const k = at.clientWidth / WIDTH;
       pile.places.forEach(({ x, y, turn, seen }, i) => {
         const { style } = items.current[i]!;
         const [dx, dy] = [(x - rocks[i].x) * k, (y - rocks[i].y) * k];
@@ -86,7 +88,6 @@ export function Rocks({ className = "" }: { className?: string }) {
       all = true;
       soon();
     };
-    const at = scene.current!;
     pile.lay(wanted());
     show();
     addEventListener("scroll", soon, { passive: true });
@@ -175,7 +176,7 @@ function Way({ rock: { id, words, lean, shape }, big: large, touch }: { rock: Ro
         style={{ left: unit(words[0]), top: unit(words[1]), "--lean": `${lean}deg` } as CSSProperties}
       >
         <span
-          className={`opens relative ${large ? "text-[max(18px,calc(29*var(--rock)))]" : "text-[max(14.5px,calc(23*var(--rock)))]"}`}
+          className={`opens relative ${large ? "text-[max(18px,calc(29*var(--rock)))]" : "text-[max(min(14.5px,3.9vw),calc(23*var(--rock)))]"}`}
         >
           {NAMES.get(id)}
         </span>

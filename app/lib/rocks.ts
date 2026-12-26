@@ -159,10 +159,11 @@ const WAY = 0.3;
 
 /**
  * How many rocks lie on the pile when its ground is `down` pixels below the upper edge of a window that is `room` high.
- * The pile is `high` pixels, and the last one falls while its place can still be seen.
+ * From its heading to the ground it is `high` pixels. The last one falls before the heading comes to the upper edge, so
+ * whoever stops there to read finds all of them.
  */
 export function wantedAt(down: number, room: number, high: number): number {
-  const ends = clamp(high / room + 0.14, 0.66, 0.95);
+  const ends = clamp(high / room + 0.1, 0.66, 0.95);
   const begins = Math.min(1.08, ends + WAY);
   return Math.round(clamp((begins - down / room) / (begins - ends)) * rocks.length);
 }

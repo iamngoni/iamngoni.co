@@ -48,7 +48,7 @@ test("the slip lies next to what is pointed at, never on it, and always on the p
       const spot = [Math.min(x, w - wide), y, Math.min(x, w - wide) + wide, y + high] as const;
       const [left, top] = slipAt(spot, [width, height], page, beside);
       assert.ok(left >= page[0] && left + width <= page[2]);
-      assert.ok(top >= page[1]);
+      assert.ok(top >= page[1] && top + height <= page[3]);
       const over = left < spot[2] && left + width > spot[0] && top < spot[3] && top + height > spot[1];
       // Beside a thing there has to be room for it at all
       if (!beside || w > 2 * (width + 60) + wide) assert.ok(!over);

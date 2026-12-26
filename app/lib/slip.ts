@@ -23,7 +23,8 @@ const between = (from: number, long: number, low: number, high: number) =>
  * The upper left corner of the slip. `spot` is what it belongs to and `page` what can be seen of the
  * page, both measured from the upper left corner of the drawing. With `beside` it lies to the left,
  * about as high as the spot's upper edge and clear of its foot, but never on what stands before the
- * drawing: then it lies to the right.
+ * drawing: then it lies to the right. When there is no room above or below the spot it covers some of it,
+ * because it has to be seen.
  */
 export function slipAt(
   spot: Box,
@@ -32,12 +33,12 @@ export function slipAt(
   beside = false,
 ): [number, number] {
   const [x0, y0, x1, y1] = spot;
-  const [left, top, right] = page;
+  const [left, top, right, bottom] = page;
   if (beside) {
     const x = x0 - BESIDE - width;
-    const y = Math.max(top, Math.min(y0 - 24, y1 - ABOVE - height));
+    const y = between(Math.min(y0 - 24, y1 - ABOVE - height), height, top, bottom);
     return [x >= Math.max(0, left) ? x : between(x1 + BESIDE, width, left, right), y];
   }
   const above = y0 - ABOVE - height;
-  return [between((x0 + x1 - width) / 2, width, left, right), above >= top ? above : y1 + ABOVE];
+  return [between((x0 + x1 - width) / 2, width, left, right), between(above >= top ? above : y1 + ABOVE, height, top, bottom)];
 }

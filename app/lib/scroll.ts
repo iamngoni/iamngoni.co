@@ -39,7 +39,10 @@ export function goTo(id: string): void {
   if (!goal) return;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   goal.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-  (goal.querySelector<HTMLElement>("a") ?? goal).focus({ preventScroll: true });
+  const next = goal.querySelector<HTMLElement>("a") ?? goal;
+  // Nobody can choose a heading with the keyboard, but this is where the keyboard has to go on from
+  if (next.tabIndex < 0) next.tabIndex = -1;
+  next.focus({ preventScroll: true });
 }
 
 /**
