@@ -10,6 +10,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Footer } from "~/components/shell/Footer";
 import { LockedPoem } from "~/components/words/LockedPoem";
 import { Poem, PoemBefore } from "~/components/words/Poem";
+import { Evening } from "~/components/zimbabwe/Evening";
 import { readPoem } from "~/lib/content";
 import { missing, seo } from "~/lib/seo";
 
@@ -45,6 +46,7 @@ function Page() {
       {/* A new page for every poem: nothing is carried over from the one before */}
       <main id="page" key={poem.slug}>
         {poem.locked ? <LockedPoem poem={poem} locked={poem.locked} /> : <Poem poem={poem} />}
+        {!poem.locked && <Evening className="mt-14 lg:mt-[calc(60*var(--u))]" />}
         {before && <PoemBefore poem={before} />}
       </main>
       <Footer key={`foot of ${poem.slug}`} seed={13} />

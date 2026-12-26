@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as fc from "fast-check";
 import { FRAMES, poseOf } from "../app/bird/frames";
-import { bestPlace, inTheAir, KEEPS, nearestTo, shareOf, Way, wayTo, type Going, type Place } from "../app/bird/way";
+import { bestPlace, draws, inTheAir, intoOf, KEEPS, nearestTo, shareOf, Way, wayTo, type Going, type Place } from "../app/bird/way";
 import { Wings } from "../app/bird/wings";
 import { HEADS } from "../app/components/pencil/heads";
 import { newestOf } from "../app/lib/wall";
@@ -73,6 +73,25 @@ test("it chooses a place that stays in the window, a low one only when there is 
   assert.equal(bestPlace([{ x: 0, y: 400 }, { x: 0, y: 800, kind: "best" }], view), 1);
   assert.equal(bestPlace([{ x: 0, y: 400, kind: "low" }, null, { x: 0, y: 1600 }], view), 0);
   assert.equal(bestPlace([{ x: 0, y: 40 }], view), -1);
+});
+
+test("the map and the smoke over the falls take it in as soon as it sees them, and the map holds still in the window", async () => {
+  const view = { top: 0, high: 1000 };
+  for (const kind of ["smoke", "map"] as const) {
+    assert.equal(bestPlace([{ x: 0, y: 400 }, { x: 0, y: 860, kind }], view), 1);
+    assert.equal(intoOf({ x: 0, y: 0, kind }), kind);
+    assert.ok(draws({ x: 0, y: 0, kind }));
+  }
+  assert.ok(draws({ x: 0, y: 0, kind: "best" }) && !draws({ x: 0, y: 0, kind: "low" }) && !draws({ x: 0, y: 0 }) && !draws(null));
+  assert.equal(intoOf({ x: 0, y: 0, kind: "best" }), undefined);
+  await fc.assert(
+    fc.property(place, number(0, 13_000), number(-900, 900), number(400, 1500), (one, now, ahead, high) => {
+      const soon = { top: now + ahead, high, now };
+      const still = { top: now, high };
+      near(shareOf({ ...one, kind: "map" }, soon), shareOf({ ...one, kind: "map" }, still), 1e-9);
+      near(shareOf({ ...one, kind: "" }, soon) + ahead / high, shareOf({ ...one, kind: "" }, still), 1e-9);
+    }),
+  );
 });
 
 test("without a place it flies inside the window, and it finds the nearest one of all", async () => {

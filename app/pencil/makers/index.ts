@@ -22,10 +22,12 @@ import { Sheet, type Placement } from "../sheet";
 import { aloe, ring, type Stones } from "../stones";
 import type { PackedStrokes } from "../strokes";
 import { drawApp } from "./app";
+import { drawBaobab, drawChosen, type BaobabPlan } from "./baobab";
 import { drawBird, drawFeather, emptyPillar, perchedBird } from "./birds";
 import { drawChevrons, drawWeek } from "./chevrons";
 import { makeClosing } from "./closing";
 import { cornerOf, drawHandset, drawLaptop, drawWindow } from "./devices";
+import { coverOf, sheetOf, type DrawnFile } from "./drawn";
 import { drawEagle, type EaglePose } from "./eagle";
 import {
   drawFoot,
@@ -128,6 +130,11 @@ export interface Parts {
   /** What an app shows first, drawn onto its screen. `corner` is how round that is, if it is no phone or tablet. */
   app: { file: string; screen: Box; tablet?: boolean; corner?: number };
   window: { frame: Box };
+  /** A tree with a branch for everything, and some of its branches once more in blue, see tree.ts. */
+  baobab: BaobabPlan & { scale: number; thin?: number };
+  branches: { counts: readonly number[]; chosen: readonly number[]; scale: number; thin?: number };
+  /** One sheet of a drawing that was made beforehand, see drawn.ts. `blue` draws all of it with the other pencil. */
+  drawn: Fit & { file: string; sheet: string; blue?: boolean };
 }
 
 export type PartName = keyof Parts;
@@ -314,6 +321,18 @@ const MAKERS: { [K in PartName]: Maker<K> } = {
     );
   },
   window: (sheet, { frame }) => drawWindow(sheet, frame),
+  baobab: (sheet, { scale, thin, ...plan }, { seed }) => placed(sheet, seed, { scale, thin }, (own) => drawBaobab(own, plan)),
+  branches: (sheet, { counts, chosen, scale, thin }, { seed }) =>
+    placed(sheet, seed, { scale, thin }, (own) => drawChosen(own, counts, chosen)),
+  drawn: (sheet, { file, sheet: name, blue, scale, thin, x, y }, { width, height }) => {
+    const drawn = fileOf<DrawnFile>(file);
+    const place = { scale, thin, x, y };
+    // On paper of its own it has no size, so there is nothing to leave out
+    const within: Box | undefined = width ? [-60, -60, width + 60, height + 60] : undefined;
+    sheet.join(sheetOf(drawn, name), { ...place, within });
+    if (blue) sheet.tint(0);
+    return coverOf(drawn, name, place);
+  },
 };
 
 /** Draws one part. The same job always gives the same strokes. Some parts have to be prepared first. */
@@ -322,7 +341,7 @@ export function make<K extends PartName>(job: Job<K>): Made {
   const sheet = new Sheet(seed);
   const drawn = (MAKERS[part] as Maker<K>)(sheet, options, { width, height, seed });
   const made: Made = { strokes: sheet.pack() };
-  if (part === "living") made.cover = (drawn as number[][]).map((shape) => Float32Array.from(shape));
+  if (part === "living" || part === "drawn") made.cover = (drawn as number[][]).map((shape) => Float32Array.from(shape));
   if (part === "scene") made.marks = marksOf(options as Parts["scene"]);
   if (part === "letters") {
     const { rows } = options as Lettering;

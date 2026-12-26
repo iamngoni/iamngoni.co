@@ -320,10 +320,13 @@ class Stage {
     return this.paper && this.pencil ? { made: await this.studio.made(job), paper: this.paper } : null;
   }
 
-  /** One drawing as a picture of its own, cut out of paper. Gives null when there is no pencil for it. */
-  async picture(job: Job): Promise<Picture | null> {
+  /**
+   * One drawing as a picture of its own, cut out of paper. Gives null when there is no pencil for it, or draws it
+   * `slowly` without one.
+   */
+  async picture(job: Job, slowly = false): Promise<Picture | null> {
     await this.ready;
-    if (!this.pencil) return null;
+    if (!this.paper || (!this.pencil && !slowly)) return null;
     const { strokes, cover = [] } = await this.studio.made(job);
     const ratio = ratioNow();
     const [x, y, right, bottom] = around(strokes.boxes);
@@ -341,8 +344,10 @@ class Stage {
     }
     pen.setTransform(1, 0, 0, 1, 0, 0);
     const ink: Ink = { strokes, buffer: null };
-    const done = this.pencil.draw(ink, pen, { ratio, x: -x, y: -y }, -1, END);
-    this.pencil.drop(ink);
+    const lay = { ratio, x: -x, y: -y };
+    const done = this.pencil?.draw(ink, pen, lay, -1, END) ?? true;
+    if (this.pencil) this.pencil.drop(ink);
+    else byHand(ink, pen, lay, this.paper);
     return done ? { canvas, x, y, width: canvas.width / ratio, height: canvas.height / ratio } : null;
   }
 
@@ -621,7 +626,7 @@ function byHand(ink: Ink, pen: CanvasRenderingContext2D, lay: { ratio: number; x
 }
 
 /** Points per unit. Simple screens get twice as many as they can show, because grain needs them. */
-function ratioNow(): number {
+export function ratioNow(): number {
   const ratio = devicePixelRatio || 1;
   return ratio >= 2 ? Math.min(3, ratio) : 2;
 }

@@ -9,6 +9,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { About } from "~/components/project/About";
 import { BuiltWith, Highlights, LastYear } from "~/components/project/Details";
+import { EmptyBranch } from "~/components/project/EmptyBranch";
 import { NextProject, OtherApps } from "~/components/project/Onward";
 import { Footer } from "~/components/shell/Footer";
 import { plainText, shorten, typographic } from "~/lib/files";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/code/$id")({
     });
   },
   component: Page,
+  notFoundComponent: EmptyBranch,
 });
 
 function Page() {

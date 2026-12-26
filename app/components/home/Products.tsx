@@ -18,13 +18,14 @@ import { Perch } from "../pencil/Perch";
 import { Title } from "../pencil/Title";
 import { WeekBand } from "../pencil/WeekBand";
 import { Shown } from "../project/Shown";
+import { Rocks } from "../zimbabwe/Rocks";
 
 export function Products() {
   const all = `All ${projects.length} projects`;
   return (
     <section aria-labelledby="products">
       <Drawing as="div" className="px-edge pt-20 lg:pt-[calc(33*var(--u))]">
-        <div className="lg:flex lg:items-baseline lg:justify-between">
+        <div className="relative z-[1] lg:flex lg:items-baseline lg:justify-between">
           <Title id="products" big={64} small={45} perch={[0, 0.52]}>
             Nine products
           </Title>
@@ -32,7 +33,11 @@ export function Products() {
             {all}
           </Link>
         </div>
-        <p className="mt-2.5 max-w-[340px] text-[16px] text-soft lg:mt-3 lg:max-w-[520px] lg:text-[17px]">
+        <p className="relative z-[1] mt-2.5 max-w-[340px] print:hidden lg:mt-3 lg:max-w-[430px]">
+          Stacked like the Balancing Rocks at Epworth. Press one and it takes you to the product.
+        </p>
+        <Rocks className="-mx-edge mt-6 lg:mt-[calc(-90*var(--u))]" />
+        <p className="mt-10 max-w-[340px] text-[16px] text-soft lg:mt-[calc(40*var(--u))] lg:max-w-[520px] lg:text-[17px]">
           The zigzag in each wall is the last 52 weeks of what stands on it: the higher a tooth, the more I
           committed.
         </p>

@@ -13,7 +13,7 @@
 import { clamp } from "../pencil/field";
 import { theStage, type Picture } from "../pencil/stage";
 import { FEET, FRAMES, SPAN, type Frame } from "./frames";
-import { bestPlace, inTheAir, KEEPS, nearestTo, shareOf, Way, wayTo, type Going, type Place, type Point, type View } from "./way";
+import { bestPlace, draws, inTheAir, intoOf, KEEPS, nearestTo, shareOf, Way, wayTo, type Going, type Place, type View } from "./way";
 import { Wings } from "./wings";
 
 /** Marks a place where it can sit: an element without a size, see Perch.tsx. */
@@ -25,6 +25,15 @@ const INSTEAD: Partial<Record<Frame, Frame>> = {
   back: "sit", crouch: "sit", bow: "sit", glide1: "glide0", glide2: "glide0", dive1: "dive0", dive0: "glide0",
   turn0: "glide0", turn1: "glide0", turn2: "glide0", flare0: "beat0", flare1: "flare0", flare2: "flare1",
 };
+
+/** How fast time goes by for it while it flies. Its ways and the beat of its wings are made for 1, which is a bit hasty. */
+const PACE = 0.7;
+/** In so many seconds of a flight it is gone in the smoke or the map, or out of it again. */
+const FADES = 0.8;
+/** So big is it then, and so much of the way it can still be seen: in the map only its size changes until it is there. */
+const INTO = { smoke: { big: 0.5, seen: 1 }, map: { big: 0.56, seen: 0.12 } } as const;
+/** It takes its time on such a way, so that everybody sees it go. */
+const LEAVES = 1.7;
 
 /** How high it is when it sits. Between 900 and 1000 there is little room between the tower and the menu. */
 const sizeFor = (wide: number) => (wide >= 1200 ? 84 : wide >= 1000 ? 64 : wide >= 900 ? 54 : wide >= 600 ? 64 : 56);
@@ -48,6 +57,8 @@ interface Flying {
   then: number;
   /** Where it has to look when it is there. */
   faces?: Place["faces"];
+  /** It flies into the smoke or the map. */
+  into?: keyof typeof INTO;
 }
 
 export class Bird {
@@ -63,6 +74,9 @@ export class Bird {
   private doing: Sitting | Flying | null = null;
   /** Where its middle is, measured on the page. */
   private at: Going = { x: 0, y: 0, vx: 0, vy: 0 };
+  /** 1 when nothing of it can be seen any more, and what it is in then, or was the last time. */
+  private faint = 0;
+  private into: keyof typeof INTO = "smoke";
   private shown: Frame | "" = "";
   private frame = 0;
   private later = 0;
@@ -105,6 +119,8 @@ export class Bird {
     addEventListener("scroll", () => this.wake(), { passive: true, signal });
     addEventListener("pointermove", (event) => this.watched(event), { passive: true, signal });
     addEventListener("pointerdown", (event) => this.watched(event), { passive: true, signal });
+    // What it sits on moves
+    document.addEventListener("startle", (event) => this.shaken(event as CustomEvent<number>), { signal });
     for (const frame of FRAMES) {
       if (this.gone) return;
       if (!this.pictures.has(frame)) await this.draw(frame);
@@ -120,13 +136,13 @@ export class Bird {
     if (picture && size === this.size && !this.gone) this.pictures.set(frame, picture);
   }
 
-  /** Where it could sit now, measured on the page. What is hidden has no place. */
+  /** Where it could sit now, measured on the page. What is hidden has no place, and a bird that never flies stays out of the smoke. */
   private places(): (Place | null)[] {
     const from = this.room.getBoundingClientRect();
     return [...document.querySelectorAll<HTMLElement>(PLACES)].map((mark) => {
       const [box] = mark.getClientRects();
-      if (!box) return null;
       const { perch, faces } = mark.dataset;
+      if (!box || (this.calm && perch === "smoke")) return null;
       return {
         x: box.left - from.left,
         y: box.top - from.top,
@@ -145,8 +161,8 @@ export class Bird {
   }
 
   /** On its feet at a place, its middle is a little higher. */
-  private above({ x, y, faces }: Place): Place {
-    return { x, y: y - FEET * this.size, faces };
+  private above(place: Place): Place {
+    return intoOf(place) ? place : { ...place, y: place.y - FEET * this.size };
   }
 
   private appear(): void {
@@ -232,7 +248,17 @@ export class Bird {
   }
 
   private sitting(doing: Sitting, view: View, now: number): void {
-    const share = (this.at.y + FEET * this.size - view.top) / view.high;
+    if (this.faint) {
+      const places = this.places();
+      const place = places[doing.sits];
+      // Its small drawing has come to the end of the map
+      if (!place) {
+        this.takeOff(bestPlace(places, this.ahead(view)), places);
+        return;
+      }
+      this.rest(place);
+    }
+    const share = (this.at.y + (this.faint ? 0 : FEET * this.size) - view.top) / view.high;
     if (share < KEEPS[0] || share > KEEPS[1]) {
       const places = this.places();
       const next = bestPlace(places, this.ahead(view), doing.sits);
@@ -243,7 +269,7 @@ export class Bird {
     if (Math.abs(this.speed) < 30) {
       const places = this.places();
       const next = bestPlace(places, view, doing.sits);
-      if (places[next]?.kind === "best") {
+      if (draws(places[next]) && !draws(places[doing.sits])) {
         this.takeOff(next, places);
         return;
       }
@@ -266,11 +292,18 @@ export class Bird {
       return;
     }
 
-    const time = doing.time + passed;
+    const flown = passed * PACE;
+    const time = doing.time + flown;
+    const since = doing.since + flown;
+    const left = doing.way.lasts - time;
+    // The bird on the map goes on while the living one is still on its way to it
+    const goal = doing.into && this.places()[doing.to];
+    if (goal) doing.way = new Way(doing.way.from, { ...doing.way.to, x: goal.x, y: goal.y }, doing.way.lasts);
     this.at = doing.way.at(time);
-    const lands = doing.to >= 0 && doing.then < 0;
-    this.wings.go(passed, { ...this.at, since: doing.since + passed, left: doing.way.lasts - time, lands, faces: doing.faces });
-    Object.assign(doing, { time, since: doing.since + passed });
+    const lands = doing.to >= 0 && doing.then < 0 && !doing.into;
+    this.wings.go(flown, { ...this.at, since, left, lands, faces: doing.faces });
+    this.faint = doing.into ? Math.max(this.faint, clamp(1 - left / FADES)) : clamp(this.faint - flown / FADES);
+    Object.assign(doing, { time, since });
 
     if (time >= doing.way.lasts) {
       const places = this.places();
@@ -286,7 +319,8 @@ export class Bird {
       return;
     }
     // The page went on, and where it wanted to land has gone by or is about to
-    const coming = shareOf({ x: 0, y: doing.way.to.y + FEET * this.size - this.speed * Math.min(0.5, doing.way.lasts - time) }, view);
+    const soon = doing.into === "map" ? 0 : this.speed * Math.min(0.5, left / PACE);
+    const coming = shareOf({ x: 0, y: doing.way.to.y + (doing.into ? 0 : FEET * this.size) - soon }, view);
     if (doing.time > 0.2 && Math.abs(this.speed) > 40 && (coming < KEEPS[0] || coming > KEEPS[1])) {
       const places = this.places();
       const next = bestPlace(places, this.ahead(view));
@@ -296,10 +330,11 @@ export class Bird {
 
   /** What will be seen of the page by the time it gets there. */
   private ahead({ top, high }: View): View {
-    return { top: top + clamp(this.speed * 0.55, -0.5 * high, 0.5 * high), high };
+    return { top: top + clamp((this.speed * 0.45) / PACE, -0.5 * high, 0.5 * high), high, now: top };
   }
 
   private takeOff(to: number, places: readonly (Place | null)[], then = -1): void {
+    this.tell(-1);
     const goal = places[to];
     const side = goal && Math.abs(goal.x - this.at.x) > 60 ? Math.sign(goal.x - this.at.x) : this.wings.head;
     this.at = { ...this.at, vx: side * 210, vy: -190 };
@@ -311,19 +346,37 @@ export class Bird {
   private fly(to: number, places: readonly (Place | null)[], since: number, then = -1): void {
     const place = places[to];
     const goal = place ? this.above(place) : inTheAir(this.view, this.wide, this.at.x);
-    const way = wayTo(this.at, goal, this.speed);
-    this.doing = { way, to: place ? to : -1, time: 0, since, then, faces: place?.faces };
+    const into = intoOf(place);
+    // Out of one of them it has to come first
+    if (into && !this.faint) this.into = into;
+    // It has to keep up with the page, whatever its own pace is
+    const { from, to: there, lasts } = wayTo(this.at, goal, this.speed / PACE);
+    const way = new Way(from, there, into === "smoke" ? Math.max(LEAVES, lasts) : lasts);
+    this.doing = { way, to: place ? to : -1, time: 0, since, then, faces: place?.faces, into };
   }
 
   private land(to: number, place: Place): void {
+    const into = intoOf(place);
+    if (into) {
+      this.into = into;
+      this.faint = 1;
+      this.sit(to, place, []);
+      this.tell(to);
+      return;
+    }
     this.sit(to, place, [
-      ["bow", 0.11],
+      ["bow", 0.16],
       ["sit", 1.1],
       ["back", 1.3],
       ["sit", 0],
     ]);
     const share = shareOf(place, this.view);
     if (share < KEEPS[0] || share > KEEPS[1]) (this.doing as Sitting).waits = true;
+  }
+
+  /** What it is in shows that, if it wants to. */
+  private tell(to: number): void {
+    document.querySelectorAll(PLACES).forEach((mark, i) => mark.toggleAttribute("data-here", i === to));
   }
 
   /** It is on its place, and holds its tail where it belongs there. */
@@ -343,23 +396,15 @@ export class Bird {
   /** It looks at where somebody points, and flies off when they come too near. */
   private watched({ clientX, clientY, pointerType, type }: PointerEvent): void {
     const { doing } = this;
-    if (!doing || !("sits" in doing) || (pointerType !== "mouse" && type === "pointermove")) return;
+    if (!doing || !("sits" in doing) || this.faint || (pointerType !== "mouse" && type === "pointermove")) return;
     const { top, left } = this.room.getBoundingClientRect();
     const dx = clientX - left - this.at.x;
     const dy = clientY - top - this.at.y;
     if (Math.hypot(dx, dy) < 0.62 * this.size) {
       const places = this.places();
       const other = bestPlace(places, this.view, doing.sits);
-      if (other >= 0) {
-        this.takeOff(other, places);
-      } else {
-        // There is no other place: it flies a round and comes back
-        const side = dx > 0 ? -1 : 1;
-        this.at = { ...this.at, vx: side * 230, vy: -210 };
-        this.wings.start(side);
-        const goal = { x: clamp(this.at.x + side * 260, 100, this.wide - 100), y: Math.max(this.at.y - 60, 1.6 * this.size) };
-        this.doing = { way: wayTo(this.at, goal), to: -1, time: 0, since: 0, then: doing.sits };
-      }
+      if (other >= 0) this.takeOff(other, places);
+      else this.round(doing.sits, dx > 0 ? -1 : 1);
       this.wake();
       return;
     }
@@ -367,6 +412,21 @@ export class Bird {
     if (doing.next.length || doing.pose === pose || performance.now() < doing.until) return;
     this.doing = { ...doing, pose, until: performance.now() + 450 };
     this.show();
+  }
+
+  /** It flies a round and comes back to where it sat. */
+  private round(sat: number, side: 1 | -1): void {
+    this.at = { ...this.at, vx: side * 230, vy: -210 };
+    this.wings.start(side);
+    const goal = { x: clamp(this.at.x + side * 260, 100, this.wide - 100), y: Math.max(this.at.y - 60, 1.6 * this.size) };
+    this.doing = { way: wayTo(this.at, goal), to: -1, time: 0, since: 0, then: sat };
+  }
+
+  private shaken({ target, detail }: CustomEvent<number>): void {
+    const { doing } = this;
+    if (!doing || !("sits" in doing) || document.querySelectorAll(PLACES)[doing.sits] !== target) return;
+    this.round(doing.sits, detail < 0 ? -1 : 1);
+    this.wake();
   }
 
   /** Lays the drawing for this moment where the bird is. */
@@ -385,7 +445,10 @@ export class Bird {
     }
     const y = at.y - (sits ? 0 : wings.lift * 0.05 * this.size);
     const tilt = sits ? 0 : wings.tilt * wings.head;
-    canvas.style.transform = `translate3d(${at.x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg) scaleX(${wings.head})`;
+    const { big: least, seen } = INTO[this.into];
+    const big = 1 - (1 - least) * this.faint;
+    canvas.style.opacity = this.faint ? clamp((1 - this.faint) / seen).toFixed(2) : "";
+    canvas.style.transform = `translate3d(${at.x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg) scale(${(wings.head * big).toFixed(3)}, ${big.toFixed(3)})`;
   }
 }
 

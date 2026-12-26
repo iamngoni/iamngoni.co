@@ -16,6 +16,9 @@ import { Opening } from "~/components/home/Opening";
 import { Products } from "~/components/home/Products";
 import { SevenJobs } from "~/components/home/SevenJobs";
 import { Words } from "~/components/home/Words";
+import { Bridge } from "~/components/zimbabwe/Bridge";
+import { Country } from "~/components/zimbabwe/Country";
+import { Falls } from "~/components/zimbabwe/Falls";
 import { sum } from "~/lib/activity";
 import { readHome } from "~/lib/content";
 import { seo } from "~/lib/seo";
@@ -40,12 +43,15 @@ function Home() {
         <Opening year={year} part={first} total={total} />
         <Products />
         <HowIWork />
+        <Bridge />
         <Hello today={today} />
         <EightBirds />
         <SevenJobs today={today} />
         <Words posts={posts} poems={poems} />
+        <End year={year} part={last} />
+        <Country poem={poems[0]?.slug} />
       </main>
-      <End year={year} part={last} />
+      <Falls />
       <LivingBird />
     </>
   );

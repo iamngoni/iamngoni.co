@@ -33,6 +33,15 @@ export function useScroll(look: () => void): void {
   }, []);
 }
 
+/** Takes somebody to another part of the page, and the keyboard with them. */
+export function goTo(id: string): void {
+  const goal = document.getElementById(id);
+  if (!goal) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  goal.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  (goal.querySelector<HTMLElement>("a") ?? goal).focus({ preventScroll: true });
+}
+
 /**
  * How far down in the window somebody reads. It moves from the upper edge, when the page begins, to the
  * lower one when it ends, so the last part of a page gets its turn as well.

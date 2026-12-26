@@ -5,7 +5,10 @@
 //  Created by Ngonidzashe Mangudya on 25/12/2026.
 //  Copyright (c) 2026 Codecraft Solutions.
 //
-/** The seven jobs in words, with the plan beside them. The wall of the job that is being read is blue. */
+/**
+ * The seven jobs in words, with the plan beside them. The wall of the job that is being read is blue. At the end there is a
+ * mbira with a key for everything they were done with, and the plan shows where that was.
+ */
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import { JobInside, JobRows } from "~/components/jobs/JobRows";
@@ -15,13 +18,16 @@ import { Drawing } from "~/components/pencil/Drawing";
 import { Title } from "~/components/pencil/Title";
 import { Choice } from "~/components/shell/Choice";
 import { Footer } from "~/components/shell/Footer";
+import { Mbira } from "~/components/zimbabwe/Mbira";
 import { readToday } from "~/lib/content";
 import { jobs } from "~/lib/jobs";
 import { useRead } from "~/lib/scroll";
 import { seo } from "~/lib/seo";
 import { about } from "~/lib/site";
 
-const IDS = jobs.map(({ id }) => id);
+const LAST = jobs.length - 1;
+/** Everything that is read one after the other. The mbira comes after the jobs. */
+const IDS = [...jobs.map(({ id }) => id), "keys"];
 
 export const Route = createFileRoute("/experience")({
   loader: () => readToday(),
@@ -42,7 +48,10 @@ function Experience() {
   const go = useNavigate();
   const read = useRead(IDS);
   const [pointed, point] = useState<number>();
-  const picked = pointed ?? read;
+  /** The jobs that belong to a key of the mbira. */
+  const [played, play] = useState<readonly number[]>();
+  const picked = pointed ?? Math.min(read, LAST);
+  const chosen = played ?? (pointed === undefined && read > LAST ? [] : [picked]);
 
   return (
     <>
@@ -62,7 +71,7 @@ function Experience() {
           >
             <JobsPlan
               today={today}
-              picked={picked}
+              picked={chosen}
               from={1}
               stone={1.35}
               words="[data-word]"
@@ -79,7 +88,7 @@ function Experience() {
                       to="/experience"
                       hash={job.id}
                       {...SMOOTH}
-                      className={`ring-focus relative ${i === picked ? "here font-bold" : "opens font-semibold"}`}
+                      className={`ring-focus relative ${chosen.includes(i) ? "here font-bold" : "opens font-semibold"}`}
                       current={i === read && "location"}
                       onPointerEnter={() => point(i)}
                       onPointerLeave={() => point(undefined)}
@@ -110,9 +119,20 @@ function Experience() {
               <JobText job={job} today={today} />
             </Fragment>
           ))}
+          <hr className="guide -mx-1 my-9 h-[5px] border-0 lg:mb-[34px] lg:mt-[45px]" />
+          <section id="keys" aria-labelledby="keys-name" className="scroll-mt-7 xl:scroll-mt-10">
+            <h2 id="keys-name" className="text-[25px] font-bold leading-[1.2] lg:text-[28px]">
+              What I work with
+            </h2>
+            <p className="mt-3">
+              Every key of this mbira is something I used in these jobs. The deeper it sounds, the more of them it was part
+              of. Press a key to hear it, or pick its name below.
+            </p>
+            <Mbira today={today} onMean={play} className="mt-6" />
+          </section>
         </div>
       </main>
-      <Footer seed={11} />
+      <Footer seed={11} className="mt-[104px] lg:mt-[130px]" />
     </>
   );
 }

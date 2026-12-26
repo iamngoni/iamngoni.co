@@ -55,6 +55,16 @@
     --u: 1px;
     --scene: var(--u);
     --p: calc(min(100vw, 560px) / 402);
+    /* One unit of the falls, which always reach from one edge of the page to the other */
+    --fall: calc(min(100vw, 560px) / 620);
+    /* And one of the balancing rocks, which are as high as a window */
+    --rock: calc(min(100vw, 560px) / 697);
+    /* The map of Zimbabwe fills the width of a phone */
+    --map: calc(min(100vw, 620px) / 1572);
+    /* The flame lily at the foot of a page, and how far its heart is from the upper and the right edge of that */
+    --lily: calc(min(100vw, 390px) / 488);
+    --lily-top: 66px;
+    --lily-side: calc(112px - 0.6 * (390px - min(100vw, 390px)));
     /* The small marks. Most of them travel inside this file, so each is named only here. */
     --mark-link: url("./marks/link.png");
     --mark-link-on: url("./marks/link-on.png");
@@ -77,6 +87,19 @@
     :root {
       --edge: 9.4444vw;
       --u: calc(min(100vw, 1440px) / 1440);
+      --fall: calc(100vw / 1440);
+      --rock: clamp(0.66px, calc(100vw / 1846), 0.92px);
+      --map: clamp(0.36px, calc(100vw / 3000), 0.62px);
+      --lily: 0.9px;
+      --lily-side: calc(var(--edge) + 110px);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    :root {
+      --lily: 1.1px;
+      --lily-top: 98px;
+      --lily-side: calc(var(--edge) + 140px);
     }
   }
 
@@ -423,6 +446,32 @@ a:hover > .opens,
   border-image: var(--mark-ring) 48 / 16px / 3px stretch;
 }
 
+/* A name on a rock: the ring goes around the name, and the rock itself can be pressed */
+.boulder:hover .opens {
+  border-image-source: var(--mark-link-on);
+}
+.boulder:focus-visible .opens::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 16px solid transparent;
+  border-image: var(--mark-ring) 48 / 16px / 3px stretch;
+  pointer-events: none;
+}
+
+/* On the map the bird is small. It can only be seen while the living one is in it, see app/bird. */
+.small-bird {
+  opacity: 0;
+}
+[data-here] + .small-bird {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .small-bird {
+    opacity: 1;
+  }
+}
+
 /* Fingers need more room than the words take */
 @media (pointer: coarse) {
   .reach::before,
@@ -726,11 +775,13 @@ a:hover > .opens,
   .field::before,
   .field:has(input:focus)::after,
   .slip::before,
-  .button::before {
+  .button::before,
+  .boulder:focus-visible .opens::after {
     display: none;
   }
   .ring-focus:focus-visible,
-  .field:has(input:focus) {
+  .field:has(input:focus),
+  .boulder:focus-visible .opens {
     outline: 3px solid Highlight;
     outline-offset: 3px;
   }

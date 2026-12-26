@@ -11,6 +11,7 @@ import { Drawing } from "~/components/pencil/Drawing";
 import { Title } from "~/components/pencil/Title";
 import { Footer } from "~/components/shell/Footer";
 import { Towers } from "~/components/words/Towers";
+import { Paintings } from "~/components/zimbabwe/Paintings";
 import { readPosts } from "~/lib/content";
 import { seo } from "~/lib/seo";
 import { about } from "~/lib/site";
@@ -32,16 +33,19 @@ function Writing() {
   return (
     <>
       <main id="page">
-        <Drawing className="px-edge pt-[99px] lg:pt-[max(112px,137*var(--u))]" aria-labelledby="writing">
-          <Title as="h1" id="writing" big={84} small={45} className="max-lg:max-w-[calc(300*var(--p))]">
-            Notes from the build log
-          </Title>
-          <p className="mt-[15px] max-w-[590px] lg:mt-3">{about.blog}</p>
-          <p className="mt-3.5 max-w-[590px] text-[15.5px] leading-[1.4] text-soft lg:text-[16px]">
-            Every row of stones is fifty words. A zigzag is where a new part begins.
-          </p>
-          <Towers posts={posts} />
-        </Drawing>
+        <section aria-labelledby="writing">
+          <Drawing as="div" className="px-edge pt-[99px] lg:pt-[max(112px,137*var(--u))]">
+            <Title as="h1" id="writing" big={84} small={45} className="max-lg:max-w-[calc(300*var(--p))]">
+              Notes from the build log
+            </Title>
+            <p className="mt-[15px] max-w-[590px] lg:mt-3">{about.blog}</p>
+          </Drawing>
+          <Paintings className="mt-5 xl:mt-[calc(-34*var(--u))]" />
+          <Drawing as="div" className="px-edge">
+            <p className="mt-10 max-w-[590px] lg:mt-14">Every row of stones is fifty words. A zigzag is where a new part begins.</p>
+            <Towers posts={posts} />
+          </Drawing>
+        </section>
       </main>
       <Footer seed={7} />
     </>

@@ -15,10 +15,12 @@ export interface Point {
 
 /**
  * Where it can sit. It takes a `low` one, on the ground, only when there is no better one near, and the
- * `best` one, the newest stone, as soon as it sees it.
+ * `best` one, the newest stone, as soon as it sees it. The same goes for what it flies into: the `smoke` over the
+ * falls, where it is gone until the page is scrolled back, and the `map`, on which it is so small that a drawing
+ * stands in for it.
  */
 export interface Place extends Point {
-  kind?: "" | "low" | "best";
+  kind?: "" | "low" | "best" | "smoke" | "map";
   /** Where it has to look when it sits there: 1 to the right, -1 to the left. Its tail is on the other side. */
   faces?: 1 | -1;
 }
@@ -75,10 +77,11 @@ export function wayTo(from: Going, { x, y, faces }: Place, hurry = 0): Way {
   return new Way(from, { x, y, vx: side * 90, vy: -70 }, Math.max(0.5, far / speed));
 }
 
-/** What of the page can be seen. */
+/** What of the page can be seen. `now` is where its top is at this moment, when `top` is only where it is expected to be soon. */
 export interface View {
   top: number;
   high: number;
+  now?: number;
 }
 
 /** Between these shares of the window a place is good to sit on, and it stays there until it is past `KEEPS`. */
@@ -87,7 +90,13 @@ export const KEEPS = [0.105, 0.93] as const;
 /** Here it likes to sit the most: a little above the middle, where nobody reads any more. */
 const BEST = 0.4;
 
-export const shareOf = ({ y }: Point, { top, high }: View) => (y - top) / high;
+/** How far down the window a place is, from 0 to 1. The map holds still in it, wherever the page goes. */
+export const shareOf = ({ y, kind }: Place, { top, high, now = top }: View) => (y - (kind === "map" ? now : top)) / high;
+
+/** What it does not sit on, but flies into. */
+export const intoOf = (place: Place | null | undefined) => (place?.kind === "smoke" || place?.kind === "map" ? place.kind : undefined);
+/** It goes there from wherever it sits, as soon as the page comes to rest. */
+export const draws = (place: Place | null | undefined) => place?.kind === "best" || intoOf(place) !== undefined;
 
 /** The best place to sit in a view, by its number, or -1 when there is none. `but` is left out. */
 export function bestPlace(places: readonly (Place | null)[], view: View, but = -1): number {
@@ -97,7 +106,7 @@ export function bestPlace(places: readonly (Place | null)[], view: View, but = -
     if (!place || i === but) return;
     const share = shareOf(place, view);
     if (share < GOOD[0] || share > GOOD[1]) return;
-    const off = Math.abs(share - BEST) + (place.kind === "low" ? 0.3 : place.kind === "best" ? -1 : 0);
+    const off = Math.abs(share - BEST) + (place.kind === "low" ? 0.3 : draws(place) ? -1 : 0);
     if (off < least) {
       least = off;
       best = i;

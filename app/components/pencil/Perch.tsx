@@ -10,7 +10,7 @@
  * bird prefers some kinds to others, see app/bird/way.ts. `faces` is for places with words on one side:
  * there it looks at the words, and its tail hangs down on the other side.
  */
-import type { CSSProperties } from "react";
+import type { CSSProperties, Ref } from "react";
 import type { Place } from "~/bird/way";
 
 interface PerchProps {
@@ -18,8 +18,9 @@ interface PerchProps {
   faces?: "left" | "right";
   className?: string;
   style?: CSSProperties;
+  ref?: Ref<HTMLElement>;
 }
 
-export const Perch = ({ kind = "", faces, className = "", style }: PerchProps) => (
-  <i aria-hidden="true" data-perch={kind} data-faces={faces} className={`pointer-events-none absolute ${className}`} style={style} />
+export const Perch = ({ kind = "", faces, className = "", style, ref }: PerchProps) => (
+  <i ref={ref} aria-hidden="true" data-perch={kind} data-faces={faces} className={`pointer-events-none absolute ${className}`} style={style} />
 );

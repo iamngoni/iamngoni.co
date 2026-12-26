@@ -307,6 +307,9 @@ const EXAMPLES: { [K in keyof Parts]: Parts[K] } = {
   handset: { screen: [40, 30, 200, 376] },
   app: { file: app, screen: [40, 30, 200, 376] },
   window: { frame: [10, 10, 390, 250] },
+  baobab: { counts: [2, 5, 1, 7], turns: [3, 1, 14, 0, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], fruits: [2, 9], scale: 0.57 },
+  branches: { counts: [2, 5, 1, 7], chosen: [0, 6], scale: 0.57 },
+  drawn: { file: "zimbabwe/lily.json", sheet: "stem", scale: 0.9, x: 140, y: 140 },
 };
 
 for (const [part, options] of Object.entries(EXAMPLES)) {

@@ -30,8 +30,8 @@ const share = ([x, y]: readonly [number, number]) => ({ left: `${x * 100}%`, top
 
 interface PlanProps {
   today: string;
-  /** Which job is drawn in blue. */
-  picked?: number;
+  /** Which job is drawn in blue, or which ones. */
+  picked?: number | readonly number[];
   /** Seconds until the first blue wall is drawn over the plan. */
   from?: number;
   /** How long the stones are, more for a small plan. */
@@ -55,6 +55,7 @@ export function JobsPlan(props: PlanProps) {
   const touched = useRef(false);
   const { months, walls, years } = useMemo(() => planOf(today), [today]);
   const [flat, setFlat] = useState(!rises);
+  const chosen = picked === undefined ? [] : typeof picked === "number" ? [picked] : picked;
   const canvas = useRef<HTMLCanvasElement>(null);
   const unit = shapeIn(1, months);
   const tower = planTower(unit);
@@ -149,13 +150,18 @@ export function JobsPlan(props: PlanProps) {
               canvas.current?.setAttribute("data-gone", "");
             },
           },
-          flat && picked !== undefined && {
-            part: "wall",
-            layer: "over",
-            from: rises ? 0.3 : from,
-            lasts: 0.45,
-            options: ({ width }) => ({ shape: shapeIn(width, months), wall: walls[picked], stone }),
-          },
+          ...walls.map(
+            (_, i) =>
+              flat &&
+              chosen[i] !== undefined &&
+              ({
+                part: "wall",
+                layer: "over",
+                from: rises ? 0.3 : from,
+                lasts: 0.45,
+                options: ({ width }: Place) => ({ shape: shapeIn(width, months), wall: walls[chosen[i]], stone }),
+              } as const),
+          ),
         ]}
       />
       {rises && (

@@ -11,7 +11,6 @@ import type { Part } from "~/lib/wall";
 import type { Place } from "~/pencil/stage";
 import { Drawing } from "../pencil/Drawing";
 import { Title } from "../pencil/Title";
-import { Contact } from "../shell/Contact";
 import { YearWall } from "./YearWall";
 
 export function End({ year, part }: { year: Year; part: Part }) {
@@ -21,7 +20,7 @@ export function End({ year, part }: { year: Year; part: Part }) {
       const scale = width < 1440 ? width / 1440 : Math.max(1, width / 2000);
       return { name: "closing" as const, laid, scale, x: width / 2 - 720 * scale, y: 0 };
     }
-    // It grows as long as the room for it does, see --p in global.css: the links stand right below
+    // It grows as long as the room for it does, see --p in global.css: the next part of the page begins right below
     const scale = (0.6 * Math.min(width, 560)) / 402;
     return { name: "closing" as const, laid, scale, thin: 0.72, x: -470 * scale, y: 30 };
   };
@@ -34,7 +33,7 @@ export function End({ year, part }: { year: Year; part: Part }) {
     return { x: width / 2 + 388 * u, y: 172 * u, size: 134 * u, ...flying };
   };
   return (
-    <Drawing as="footer" className="px-edge pb-[52px] pt-20 lg:pt-[calc(120*var(--u))]" aria-labelledby="end">
+    <Drawing className="px-edge pt-20 lg:pt-[calc(120*var(--u))]" aria-labelledby="end">
       <div className="relative h-[calc(560*var(--p))] pt-2 lg:h-[calc(832*var(--scene))] lg:pt-[calc(42*var(--u))]">
         <YearWall
           year={year}
@@ -53,7 +52,6 @@ export function End({ year, part }: { year: Year; part: Part }) {
           </Title>
         </div>
       </div>
-      <Contact className="!px-0" />
     </Drawing>
   );
 }
