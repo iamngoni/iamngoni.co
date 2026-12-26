@@ -717,7 +717,21 @@ a:hover > .opens,
     text-decoration: underline;
   }
   .button,
-  .field {
+  .field,
+  .slip {
     border: 1px solid;
+  }
+  /* Every border gets a colour here, so one that waits for a drawn ring would be a bar over the words */
+  .ring-focus::after,
+  .field::before,
+  .field:has(input:focus)::after,
+  .slip::before,
+  .button::before {
+    display: none;
+  }
+  .ring-focus:focus-visible,
+  .field:has(input:focus) {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
   }
 }
