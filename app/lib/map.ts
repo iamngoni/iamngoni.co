@@ -21,18 +21,18 @@ export interface Spot {
   /** The box around its small drawing: left, top, right, bottom. */
   box: readonly [number, number, number, number];
   words: Words;
-  /** The same on a phone, where the words are bigger than everything else, if it has to be another place there. */
+  /** The same below 1340 pixels, where the words are too big for the map, if it has to be another place there. */
   small?: Words;
 }
 
 export const spots: readonly Spot[] = [
   { name: "Great Zimbabwe", says: "Experience", box: [1310, 1012, 1570, 1182], words: [1412, 1004, "middle", "above"] },
-  { name: "Matobo", says: "Writing", box: [792, 1062, 1106, 1234], words: [1122, 1168, "left", "beside"] },
+  { name: "Matobo", says: "Writing", box: [792, 1062, 1106, 1234], words: [1122, 1168, "left", "beside"], small: [1108, 1168, "left", "beside"] },
   { name: "Epworth", says: "Nine products", box: [1346, 520, 1560, 704], words: [1462, 512, "middle", "above"] },
-  { name: "Chinhoyi", says: "Intrusive Thoughts", box: [1110, 502, 1344, 632], words: [1192, 636, "middle", "below"], small: [1134, 636, "middle", "below"] },
+  { name: "Chinhoyi", says: "Intrusive Thoughts", box: [1110, 502, 1344, 632], words: [1192, 636, "middle", "below"], small: [1160, 636, "middle", "below"] },
   { name: "Mana Pools", says: "A wrong turn", box: [994, 76, 1232, 312], words: [1252, 128, "left", "beside"] },
   { name: "Kariba", says: "The newest poem", box: [782, 392, 960, 548], words: [764, 440, "right", "beside"], small: [764, 366, "right", "beside"] },
-  { name: "Baobabs", says: "Code", box: [706, 634, 906, 812], words: [928, 772, "left", "beside"], small: [722, 790, "right", "below"] },
+  { name: "Baobabs", says: "Code", box: [706, 634, 906, 812], words: [928, 784, "left", "beside"], small: [722, 790, "right", "below"] },
   { name: "Victoria Falls", says: "Write to me", box: [318, 606, 590, 780], words: [336, 598, "left", "above"] },
 ];
 

@@ -82,7 +82,7 @@ export function Country({ poem }: { poem?: string }) {
         <div ref={sheet} className="relative left-1/2 ml-[calc(-1070*var(--map))] mt-3 w-[calc(2120*var(--map))] lg:ml-[calc(-860*var(--map))] lg:mt-0">
           <Art
             className="h-[calc(1610*var(--map))]"
-            label="A pencil drawing of Zimbabwe with its rivers and Lake Kariba. A dashed line leads from Great Zimbabwe over seven other places to Victoria Falls."
+            label="A pencil drawing of Zimbabwe with its rivers and Lake Kariba. A dashed line leads from Great Zimbabwe over the other six places to Victoria Falls."
             pieces={[
               { part: "drawn", options: fit("map"), seed: 1, lasts: 2, scroll: [0.95, 0.42] },
               { part: "drawn", options: fit("route"), seed: 1, lasts: 1.4, scroll: [0.6, 0.36] },
@@ -153,7 +153,7 @@ function To({ spot, poem, children }: { spot: Spot; poem?: string; children: Rea
 const SIDES = { left: ["0%", "left"], middle: ["-50%", "center"], right: ["-100%", "right"] } as const;
 const WAYS = { above: "-100%", beside: "-50%", below: "0%" } as const;
 
-/** Where the words of a place stand, as values for the classes below. `at` is "s" for a phone and "b" for a wide screen. */
+/** Where the words of a place stand, as values for the classes below. `at` is "s" below 1340 pixels and "b" from there on. */
 function stand([x, y, side, way]: Standing, [left, top]: Spot["box"], at: "s" | "b"): CSSProperties {
   const [across, align] = SIDES[side];
   return { [`--${at}x`]: unit(x - left), [`--${at}y`]: unit(y - top), [`--${at}way`]: `translate(${across}, ${WAYS[way]})`, [`--${at}side`]: align } as CSSProperties;
@@ -162,11 +162,11 @@ function stand([x, y, side, way]: Standing, [left, top]: Spot["box"], at: "s" | 
 function Words({ spot: { name, says, box, words, small: other = words } }: { spot: Spot }) {
   return (
     <span
-      className="absolute left-[--sx] top-[--sy] w-max whitespace-nowrap leading-[1.18] [text-align:var(--sside)] [transform:var(--sway)] lg:left-[--bx] lg:top-[--by] lg:[text-align:var(--bside)] lg:[transform:var(--bway)]"
+      className="absolute left-[--sx] top-[--sy] w-max whitespace-nowrap leading-[1.18] [text-align:var(--sside)] [transform:var(--sway)] min-[1340px]:left-[--bx] min-[1340px]:top-[--by] min-[1340px]:[text-align:var(--bside)] min-[1340px]:[transform:var(--bway)]"
       style={{ ...stand(other, box, "s"), ...stand(words, box, "b") }}
     >
-      <span className="opens text-[13.5px] font-semibold lg:text-[max(16px,calc(36*var(--map)))]">{name}</span>
-      <span className="block text-[13px] text-soft lg:mt-0.5 lg:text-[max(15px,calc(33*var(--map)))]">{says}</span>
+      <span className="opens text-[clamp(12px,3.75vw,13.5px)] font-semibold lg:text-[max(16px,calc(36*var(--map)))]">{name}</span>
+      <span className="block text-[clamp(11.5px,3.6vw,13px)] text-soft lg:mt-0.5 lg:text-[max(15px,calc(33*var(--map)))]">{says}</span>
     </span>
   );
 }

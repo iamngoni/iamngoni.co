@@ -16,7 +16,8 @@ import { ringsAfter, GONE } from "../app/lib/rings";
 import { carries, Pile, rocks, wantedAt } from "../app/lib/rocks";
 import { aboutOf, allDrawings, drawingsOf, NARROW, poseOf, WIDE } from "../app/lib/runners";
 import { steps } from "../app/lib/steps";
-import { onRail, puffs, trainAt } from "../app/lib/train";
+import { asideFor, onRail, puffs, restIn, trainAt, UNITS } from "../app/lib/train";
+import { clamp } from "../app/pencil/field";
 import { coverOf, sheetOf, unpack, type DrawnFile } from "../app/pencil/makers/drawn";
 import country from "../app/pencil/zimbabwe/map-places.json";
 import { fc } from "./pinned";
@@ -90,6 +91,34 @@ test("the train goes one way as the page does, every coach behind the one before
   );
 });
 
+test("on a phone the names of all six coaches can be read together, also where nothing may move", async () => {
+  /** How wide they are in letter sizes, measured in a browser. Bridge.tsx writes them in 14 pixels. */
+  const names = [2.4, 2.38, 2.24, 1.42, 2.17, 1.96];
+  assert.equal(names.length, steps.length);
+  await fc.assert(
+    fc.property(fc.integer({ min: 320, max: 899 }), real(0.505, 0.59), (room, share) => {
+      const wide = (UNITS * Math.min(room, 560)) / 620;
+      for (const at of [share, restIn(room, wide)]) {
+        const { places } = trainAt(at);
+        const aside = asideFor(places, room, wide);
+        names.forEach((name, i) => {
+          const middle = (onRail(places[i + 1]).x * wide) / UNITS + aside;
+          assert.ok(middle - 7 * name > 0 && middle + 7 * name < room, `coach ${i} is cut at ${room}`);
+        });
+      }
+    }),
+  );
+});
+
+test("a picture that is wider than its window never leaves a gap, and any other one stays where it is", async () => {
+  await fc.assert(
+    fc.property(real(0, 1), real(300, 2500), real(300, 2500), (share, room, wide) => {
+      const aside = asideFor(trainAt(share).places, room, wide);
+      assert.ok(aside <= 0 && aside >= Math.min(0, room - wide));
+    }),
+  );
+});
+
 test("steam stays where it was made, climbs, and there is never more of it than there is room for", async () => {
   await fc.assert(
     fc.property(real(-160, 140), real(0.01, 4), (engine, step) => {
@@ -147,6 +176,14 @@ test("no rock lies there before the one it rests on, and more of them do the fur
   );
 });
 
+test("whoever has the heading of the rocks at the upper edge of the window finds all of them", async () => {
+  await fc.assert(
+    fc.property(real(400, 1400), real(0.1, 0.95), (room, share) => {
+      assert.equal(wantedAt(share * room, room, share * room), rocks.length);
+    }),
+  );
+});
+
 // ---------------------------------------------------------------- the map
 
 test("the bird crosses the map without a jump, from Great Zimbabwe to Victoria Falls, and stays on it", async () => {
@@ -178,6 +215,69 @@ test("every place on the map can be pressed, and no two of them lie on each othe
       assert.ok(!over, `${name} lies on ${other.name}`);
     }
   });
+});
+
+/** The words on the map, in letter sizes, measured in a browser: the name of a place and what it opens. */
+const WORDS: Record<string, readonly [number, number]> = {
+  "Great Zimbabwe": [7.34, 4.7],
+  Matobo: [3.43, 3.09],
+  Epworth: [3.73, 5.9],
+  Chinhoyi: [3.84, 7.85],
+  "Mana Pools": [5.19, 5.42],
+  Kariba: [2.91, 7.47],
+  Baobabs: [3.89, 2.2],
+  "Victoria Falls": [5.67, 4.83],
+};
+/** What the next test knows of the sizes in the style sheet and in the component. */
+const SIZES = {
+  "../app/global.css": ["--map: calc(min(100vw, 620px) / 1572)", "--map: clamp(0.36px, calc(100vw / 3000), 0.62px)"],
+  "../app/components/zimbabwe/Country.tsx": [
+    "text-[clamp(12px,3.75vw,13.5px)]", "lg:text-[max(16px,calc(36*var(--map)))]", "leading-[1.18]",
+    "text-[clamp(11.5px,3.6vw,13px)]", "lg:text-[max(15px,calc(33*var(--map)))]", "lg:mt-0.5",
+    "ml-[calc(-1070*var(--map))]", "lg:ml-[calc(-860*var(--map))]", "min-[1340px]:left-[--bx]",
+  ],
+};
+
+/** The lines of words on the map in a window that is `wide`: left, top, right, bottom, and a unit of the map in pixels. */
+function linesAt(wide: number) {
+  const phone = wide < 900;
+  const unit = phone ? Math.min(wide, 620) / 1572 : clamp(wide / 3000, 0.36, 0.62);
+  const sizes = phone ? [clamp(0.0375 * wide, 12, 13.5), clamp(0.036 * wide, 11.5, 13)] : [Math.max(16, 36 * unit), Math.max(15, 33 * unit)];
+  const from = wide / 2 - (phone ? 1070 : 860) * unit;
+  const gap = phone ? 0 : 2;
+  const lines = spots.flatMap(({ name, words, small = words }) => {
+    const [x, y, side, way] = wide < 1340 ? small : words;
+    const long = WORDS[name].map((ems, i) => ems * sizes[i]);
+    const high = sizes.map((size) => 1.18 * size);
+    const all = high[0] + gap + high[1];
+    const top = y * unit - { above: all, beside: all / 2, below: 0 }[way];
+    return long.map((length, i) => {
+      const left = from + x * unit - { left: 0, middle: length / 2, right: length }[side];
+      const upper = top + i * (high[0] + gap);
+      return { name, box: [left, upper, left + length, upper + high[i]] as const };
+    });
+  });
+  return { lines, unit, from };
+}
+
+test("the words on the map keep clear of each other, of other places and of the edge, however wide the window is", () => {
+  for (const [file, sizes] of Object.entries(SIZES)) {
+    const text = readFileSync(new URL(file, import.meta.url), "utf8");
+    for (const size of sizes) assert.ok(text.includes(size), `${size} is not in ${file} any more: this test has to know the new one`);
+  }
+  const lie = (a: readonly number[], b: readonly number[]) => Math.min(a[2], b[2]) > Math.max(a[0], b[0]) && Math.min(a[3], b[3]) > Math.max(a[1], b[1]);
+  for (let wide = 320; wide <= 2000; wide++) {
+    const { lines, unit, from } = linesAt(wide);
+    lines.forEach(({ name, box }, i) => {
+      assert.ok(box[0] >= 6 && box[2] <= wide - 6, `${name} is at the edge of ${wide}`);
+      for (const other of lines.slice(i + 1)) assert.ok(other.name === name || !lie(box, other.box), `${name} lies on ${other.name} at ${wide}`);
+      for (const other of spots) {
+        // A finger may miss a place by this much, so its box is bigger than the drawing
+        const [left, top, right, bottom] = other.box.map((n, k) => (k < 2 ? n + 20 : n - 20) * unit);
+        assert.ok(other.name === name || !lie(box, [from + left, top, from + right, bottom]), `${name} lies on the drawing of ${other.name} at ${wide}`);
+      }
+    });
+  }
 });
 
 // ---------------------------------------------------------------- the rock paintings

@@ -7,13 +7,14 @@
 //
 /**
  * After the six steps of a release it leaves: a train with a coach for each step goes over the bridge at Victoria
- * Falls while the page is scrolled. On a phone the picture is wider than the window and goes along with the train.
+ * Falls while the page is scrolled. On a phone the picture is wider than the window and goes along with the coaches.
  */
 import { useRef } from "react";
 import { steps } from "~/lib/steps";
 import { useThrough, useWidth } from "~/lib/through";
-import { onRail, puffs, REST, trainAt, UNITS } from "~/lib/train";
+import { asideFor, onRail, puffs, restIn, trainAt, UNITS } from "~/lib/train";
 import type { Place } from "~/pencil/stage";
+import { ASCENT } from "~/pencil/type";
 import bridge from "~/pencil/zimbabwe/bridge.json?url";
 import train from "~/pencil/zimbabwe/train.json?url";
 import { Cutout } from "../pencil/Cutout";
@@ -56,18 +57,22 @@ export function Bridge() {
         style.transform = `translate(${x * unit}px, ${y * unit}px) scale(${size})`;
         style.opacity = `${left}`;
       });
-      // On a narrow page the window follows the middle of the train
-      const { x } = onRail(places[2]);
-      const aside = Math.min(0, Math.max(clientWidth - wide, clientWidth / 2 - x * unit));
+      const aside = asideFor(places, clientWidth, wide);
       scene.current!.style.transform = aside ? `translateX(${aside}px)` : "";
     },
-    REST,
+    ({ clientWidth }) => restIn(clientWidth, scene.current!.clientWidth),
   );
 
   return (
     <section aria-labelledby="train" className="pt-16 print:hidden lg:pt-[calc(90*var(--u))]">
       <p id="train" className="max-w-[440px] px-edge lg:max-w-none">
-        Then it leaves over the bridge at Victoria Falls: six coaches, one for each step.
+        Then it leaves{" "}
+        <span className="relative">
+          over
+          {/* On a phone the names on the coaches need all the room above the rails */}
+          <Perch faces="right" className="left-[88%] lg:hidden" style={{ top: `${ASCENT - 0.6}em` }} />
+        </span>{" "}
+        the bridge at Victoria Falls: six coaches, one for each step.
       </p>
       <div ref={window_} className="relative overflow-x-clip">
         <div ref={scene} className="w-[calc(1440*var(--fall))]">
@@ -99,7 +104,7 @@ export function Bridge() {
                   </span>
                 ))}
               </div>
-              <Perch className="left-[98.5%] top-[21%] lg:left-[95.5%]" />
+              <Perch className="left-[95.5%] top-[21%] max-lg:hidden" />
             </Art>
           </Drawing>
         </div>

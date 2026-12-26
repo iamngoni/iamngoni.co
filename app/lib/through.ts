@@ -31,24 +31,28 @@ export function gone(part: HTMLElement): number {
 /**
  * `move` gets 0 while the upper edge of the element is lower than the first share of the window, 1 when it is
  * higher than the second, and everything between. A function finds the share out by itself. Where nothing may move
- * it gets `still`, once.
+ * it gets `still`, and gets it again only when the element has another size.
  */
 export function useThrough(
   at: RefObject<HTMLElement | null>,
   where: Where,
   move: (share: number, element: HTMLElement) => void,
-  still = 1,
+  still: number | ((element: HTMLElement) => number) = 1,
 ): void {
-  const latest = useRef({ where, move });
+  const latest = useRef({ where, move, still });
   useEffect(() => {
-    latest.current = { where, move };
+    latest.current = { where, move, still };
   });
   useEffect(() => {
     const element = at.current;
     if (!element) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      latest.current.move(still, element);
-      return;
+      const watch = new ResizeObserver(() => {
+        const { move, still } = latest.current;
+        move(typeof still === "function" ? still(element) : still, element);
+      });
+      watch.observe(element);
+      return () => watch.disconnect();
     }
     let now: number | undefined;
     let frame = 0;
@@ -78,7 +82,7 @@ export function useThrough(
       removeEventListener("scroll", wake);
       removeEventListener("resize", wake);
     };
-  }, [at, still]);
+  }, [at]);
 }
 
 /** The width of an element in pixels, and 0 until the browser has laid it out. */
