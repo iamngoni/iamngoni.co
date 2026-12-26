@@ -53,6 +53,9 @@ const card = (file: ContentFile): PostCard => ({
 
 export const postCards = (): PostCard[] => files.map(card);
 
+/** What stands below the title, as it was written. */
+export const textOf = ({ path }: Post) => withoutTitle(files.find((file) => file.path === path)?.body ?? "");
+
 export function postCalled(slug: string): Post | undefined {
   const file = files.find(isCalled(slug));
   if (!file) return undefined;

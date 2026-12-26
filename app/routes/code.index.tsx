@@ -12,7 +12,7 @@ import { Wall } from "~/components/code/Wall";
 import { Drawing } from "~/components/pencil/Drawing";
 import { Title } from "~/components/pencil/Title";
 import { Footer } from "~/components/shell/Footer";
-import { inFilter, isFilter, liveCount, projects, type Filter } from "~/lib/projects";
+import { aboutProjects, inFilter, isFilter, liveCount, projects, type Filter } from "~/lib/projects";
 import { seo } from "~/lib/seo";
 import { apps } from "~/lib/site";
 
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/code/")({
   head: () =>
     seo({
       title: "Code",
-      description: `${projects.length} projects by Ngonidzashe Mangudya: apps, services, tools and libraries in Rust, Flutter, Swift and TypeScript, ${liveCount} of them live or in stores.`,
+      description: aboutProjects,
       path: "/code",
       drawn: "A dry stone wall in pencil, with the next stone still in blue. Show me the code.",
     }),

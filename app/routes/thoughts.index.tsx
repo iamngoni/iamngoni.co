@@ -13,16 +13,14 @@ import { Footer } from "~/components/shell/Footer";
 import { PoemWalls } from "~/components/words/PoemWalls";
 import { readPoems } from "~/lib/content";
 import { seo } from "~/lib/seo";
-
-const ABOUT =
-  "Poems written in the margins of code — on mortality, memory, and the small, strange weather of being alive.";
+import { about } from "~/lib/site";
 
 export const Route = createFileRoute("/thoughts/")({
   loader: () => readPoems(),
   head: () =>
     seo({
       title: "Intrusive Thoughts",
-      description: ABOUT,
+      description: about.thoughts,
       path: "/thoughts",
       drawn: "A dry stone wall in front of the moon, drawn in pencil. Verses from the quiet hours.",
     }),
@@ -38,7 +36,7 @@ function Thoughts() {
           <Title as="h1" id="thoughts" big={84} small={45} className="max-lg:max-w-[calc(300*var(--p))]">
             Verses from the quiet hours
           </Title>
-          <p className="mt-[15px] max-w-[560px] lg:mt-3">{ABOUT}</p>
+          <p className="mt-[15px] max-w-[560px] lg:mt-3">{about.thoughts}</p>
           <p className="mt-3 max-w-[560px] text-[15.5px] leading-[1.4] text-soft lg:mt-3.5 lg:text-[16px]">
             Every wall is a poem, and every stone is one of its lines.
           </p>

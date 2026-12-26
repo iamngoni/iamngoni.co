@@ -13,16 +13,14 @@ import { Footer } from "~/components/shell/Footer";
 import { Towers } from "~/components/words/Towers";
 import { readPosts } from "~/lib/content";
 import { seo } from "~/lib/seo";
-
-const ABOUT =
-  "Engineering notes, shipped experiments, architecture decisions, and the parts of software work that are easier to explain after the code exists.";
+import { about } from "~/lib/site";
 
 export const Route = createFileRoute("/blog/")({
   loader: () => readPosts(),
   head: () =>
     seo({
       title: "Writing",
-      description: ABOUT,
+      description: about.blog,
       path: "/blog",
       drawn: "Stone towers in pencil, one for each post. Notes from the build log.",
     }),
@@ -38,7 +36,7 @@ function Writing() {
           <Title as="h1" id="writing" big={84} small={45} className="max-lg:max-w-[calc(300*var(--p))]">
             Notes from the build log
           </Title>
-          <p className="mt-[15px] max-w-[590px] lg:mt-3">{ABOUT}</p>
+          <p className="mt-[15px] max-w-[590px] lg:mt-3">{about.blog}</p>
           <p className="mt-3.5 max-w-[590px] text-[15.5px] leading-[1.4] text-soft lg:text-[16px]">
             Every row of stones is fifty words. A zigzag is where a new part begins.
           </p>

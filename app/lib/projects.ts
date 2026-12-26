@@ -71,6 +71,7 @@ export const kindOf = (project: Project) => KINDS[project.type].one;
 export const nextTo = (project: Project) => projects[(projects.indexOf(project) + 1) % projects.length];
 
 export const liveCount = projects.filter(({ live, playStore, appStore }) => live || playStore || appStore).length;
+export const aboutProjects = `${projects.length} projects by Ngonidzashe Mangudya: apps, services, tools and libraries in Rust, Flutter, Swift and TypeScript, ${liveCount} of them live or in stores.`;
 
 export type Filter = "all" | "featured" | Kind;
 

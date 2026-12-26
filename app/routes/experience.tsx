@@ -19,6 +19,7 @@ import { readToday } from "~/lib/content";
 import { jobs } from "~/lib/jobs";
 import { useRead } from "~/lib/scroll";
 import { seo } from "~/lib/seo";
+import { about } from "~/lib/site";
 
 const IDS = jobs.map(({ id }) => id);
 
@@ -27,8 +28,7 @@ export const Route = createFileRoute("/experience")({
   head: () =>
     seo({
       title: "Experience",
-      description:
-        "Seven jobs since 2020, from software for city councils in Zimbabwe to government identity platforms: what I built, with what, and for how long.",
+      description: about.experience,
       path: "/experience",
       drawn: "The plan of the Great Enclosure in pencil, with a wall for each job. Seven jobs since 2020.",
     }),

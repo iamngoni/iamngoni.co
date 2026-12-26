@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import appCss from "../global.css?url";
 import { ErrorPage } from "~/components/ErrorPage";
 import { Header } from "~/components/shell/Header";
-import { defaultOgImage, defaultTitle, github, role, siteName, siteUrl } from "~/lib/site";
+import { defaultOgImage, defaultTitle, github, listForPrograms, role, siteName, siteUrl } from "~/lib/site";
 
 /**
  * Runs before anything is painted. The class makes headings wait for the pencil, and goes away again
@@ -65,6 +65,7 @@ export const Route = createRootRoute({
       { rel: "icon", sizes: "48x48", href: "/favicon.ico" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "describedby", type: "text/plain", href: listForPrograms },
     ],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(person) }],
   }),

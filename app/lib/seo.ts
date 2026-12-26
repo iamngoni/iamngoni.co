@@ -6,7 +6,7 @@
 //  Copyright (c) 2026 Codecraft Solutions.
 //
 /** What search engines and shared links show about a page. Every route's `head` goes through here. */
-import { pageTitle, siteName, siteUrl, twitterCreator } from "./site";
+import { markdownAddress, pageTitle, siteName, siteUrl, twitterCreator } from "./site";
 
 interface Picture {
   src: string;
@@ -26,7 +26,7 @@ interface Page {
   /** What there is to see on the picture that scripts/draw-shares.ts made for it. */
   drawn?: string;
   article?: { date: string; tags?: readonly string[] };
-  /** Search engines leave it out. */
+  /** Search engines leave it out, and it has no Markdown. */
   hidden?: boolean;
 }
 
@@ -71,7 +71,10 @@ export function seo({ title, whole, description, path, image, drawn, article, hi
       ...(article ? [{ property: "article:published_time", content: article.date }] : []),
       ...(article?.tags ?? []).map((tag) => ({ property: "article:tag", content: tag })),
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [
+      { rel: "canonical", href: url },
+      ...(hidden ? [] : [{ rel: "alternate", type: "text/markdown", href: markdownAddress(path) }]),
+    ],
   };
 }
 

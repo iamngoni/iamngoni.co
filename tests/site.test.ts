@@ -179,9 +179,14 @@ test("search engines find every page", () => {
 
 test("a page says what it is, and a missing one says so", () => {
   const { meta, links } = seo({ title: "Kanso", description: "Notes", path: "/code/kanso" });
-  assert.deepEqual(links, [{ rel: "canonical", href: "https://iamngoni.dev/code/kanso" }]);
+  assert.deepEqual(links, [
+    { rel: "canonical", href: "https://iamngoni.dev/code/kanso" },
+    { rel: "alternate", type: "text/markdown", href: "https://iamngoni.dev/code/kanso.md" },
+  ]);
   assert.ok(meta.some((tag) => "title" in tag && tag.title === "Kanso | Ngonidzashe Mangudya"));
-  assert.ok(seo({ description: "", path: "/", hidden: true }).meta.some((tag) => "content" in tag && tag.content === "noindex, nofollow"));
+  const hidden = seo({ description: "", path: "/", hidden: true });
+  assert.ok(hidden.meta.some((tag) => "content" in tag && tag.content === "noindex, nofollow"));
+  assert.deepEqual(hidden.links.map(({ rel }) => rel), ["canonical"]);
   assert.ok(missing("Not found").meta.some((tag) => "content" in tag && tag.content?.startsWith("noindex")));
   assert.equal(projectOf("nothing"), undefined);
 });
