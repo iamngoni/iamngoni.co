@@ -171,7 +171,7 @@ function Way({ rock: { id, words, lean, shape }, big: large, touch }: { rock: Ro
         <path d={`M${shape.join(" ")}Z`} fill="none" pointerEvents="all" />
       </svg>
       <span
-        className="absolute w-max -translate-x-1/2 -translate-y-1/2 rotate-[--lean] text-center font-semibold leading-[1.1]"
+        className="absolute w-max -translate-x-1/2 -translate-y-1/2 rotate-[--lean] whitespace-nowrap text-center font-semibold leading-[1.1]"
         style={{ left: unit(words[0]), top: unit(words[1]), "--lean": `${lean}deg` } as CSSProperties}
       >
         <span

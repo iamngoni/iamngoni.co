@@ -162,7 +162,7 @@ function stand([x, y, side, way]: Standing, [left, top]: Spot["box"], at: "s" | 
 function Words({ spot: { name, says, box, words, small: other = words } }: { spot: Spot }) {
   return (
     <span
-      className="absolute left-[--sx] top-[--sy] w-max leading-[1.18] [text-align:var(--sside)] [transform:var(--sway)] lg:left-[--bx] lg:top-[--by] lg:[text-align:var(--bside)] lg:[transform:var(--bway)]"
+      className="absolute left-[--sx] top-[--sy] w-max whitespace-nowrap leading-[1.18] [text-align:var(--sside)] [transform:var(--sway)] lg:left-[--bx] lg:top-[--by] lg:[text-align:var(--bside)] lg:[transform:var(--bway)]"
       style={{ ...stand(other, box, "s"), ...stand(words, box, "b") }}
     >
       <span className="opens text-[13.5px] font-semibold lg:text-[max(16px,calc(36*var(--map)))]">{name}</span>
