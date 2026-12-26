@@ -16,8 +16,8 @@ import { fc } from "./pinned";
 
 const number = (min: number, max: number) => fc.double({ min, max, noNaN: true });
 
-test("scrolling on is walking on, from the grass into the passage and never out of it", () => {
-  fc.assert(
+test("scrolling on is walking on, from the grass into the passage and never out of it", async () => {
+  await fc.assert(
     fc.property(number(-3000, 3000), number(0, 900), number(300, 900), number(400, 1500), (top, more, height, high) => {
       const [before, after] = [farAt(top, height, high), farAt(top - more, height, high)];
       assert.ok(after >= before);
@@ -28,8 +28,8 @@ test("scrolling on is walking on, from the grass into the passage and never out 
   assert.ok(farAt(100, 600, 900) > 1, "in the middle of the window one is inside");
 });
 
-test("one walks in the middle of the path and looks where it goes", () => {
-  fc.assert(
+test("one walks in the middle of the path and looks where it goes", async () => {
+  await fc.assert(
     fc.property(number(-4, 12), (far) => {
       const { x, high, turn } = walkerAt(far);
       assert.equal(x, middleOf(far));

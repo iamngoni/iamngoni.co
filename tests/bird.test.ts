@@ -24,8 +24,8 @@ const faces = fc.constantFrom(undefined, 1 as const, -1 as const);
 const place: fc.Arbitrary<Place> = fc.record({ x: number(0, 2000), y: number(0, 14_000), kind: fc.constantFrom("", "low", "best"), faces });
 const near = (a: number, b: number, by: number) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
 
-test("a way begins and ends where it should, with the speed it should have, and never jumps", () => {
-  fc.assert(
+test("a way begins and ends where it should, with the speed it should have, and never jumps", async () => {
+  await fc.assert(
     fc.property(going, going, number(0.5, 6), (from, to, lasts) => {
       const way = new Way(from, to, lasts);
       for (const [time, end] of [[0, from], [lasts, to], [-1, from], [lasts + 1, to]] as const) {
@@ -43,8 +43,8 @@ test("a way begins and ends where it should, with the speed it should have, and 
   );
 });
 
-test("it lands on its place slowly and the right way round, and takes no more than a few seconds", () => {
-  fc.assert(
+test("it lands on its place slowly and the right way round, and takes no more than a few seconds", async () => {
+  await fc.assert(
     fc.property(going, place, number(-6000, 6000), (from, to, hurry) => {
       const way = wayTo(from, to, hurry);
       const end = way.at(way.lasts);
@@ -57,8 +57,8 @@ test("it lands on its place slowly and the right way round, and takes no more th
   );
 });
 
-test("it chooses a place that stays in the window, a low one only when there is no other as good", () => {
-  fc.assert(
+test("it chooses a place that stays in the window, a low one only when there is no other as good", async () => {
+  await fc.assert(
     fc.property(fc.array(fc.option(place)), number(0, 13_000), number(400, 1500), fc.nat(5), (places, top, high, but) => {
       const view = { top, high };
       const found = bestPlace(places, view, but);
@@ -75,8 +75,8 @@ test("it chooses a place that stays in the window, a low one only when there is 
   assert.equal(bestPlace([{ x: 0, y: 40 }], view), -1);
 });
 
-test("without a place it flies inside the window, and it finds the nearest one of all", () => {
-  fc.assert(
+test("without a place it flies inside the window, and it finds the nearest one of all", async () => {
+  await fc.assert(
     fc.property(number(0, 9000), number(400, 1500), number(320, 2600), number(0, 1), (top, high, wide, share) => {
       const { x, y } = inTheAir({ top, high }, wide, share * wide);
       assert.ok(x > 0 && x < wide && y > top && y < top + high);
@@ -86,9 +86,9 @@ test("without a place it flies inside the window, and it finds the nearest one o
   assert.equal(nearestTo([null], { x: 0, y: 0 }), -1);
 });
 
-test("there is a drawing for every moment of a flight, it always turns round through its turn, and looks where it should when it sits", () => {
+test("there is a drawing for every moment of a flight, it always turns round through its turn, and looks where it should when it sits", async () => {
   const known = new Set<string>(FRAMES);
-  fc.assert(
+  await fc.assert(
     fc.property(fc.array(going, { minLength: 2, maxLength: 6 }), fc.constantFrom(1 as const, -1 as const), faces, (stops, head, looks) => {
       const wings = new Wings();
       wings.start(head);

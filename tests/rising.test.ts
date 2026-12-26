@@ -20,8 +20,8 @@ const share = fc.double({ min: 0, max: 1, noNaN: true });
 const { months, walls } = planOf("2026-12-25");
 const shape: PlanShape = { x: 400, y: 400, size: 333, months };
 
-test("the walls only ever grow, we only ever go up, and the end is the plan itself", () => {
-  fc.assert(
+test("the walls only ever grow, we only ever go up, and the end is the plan itself", async () => {
+  await fc.assert(
     fc.property(share, share, (a, b) => {
       const [before, after] = [standAt(Math.min(a, b)), standAt(Math.max(a, b))];
       assert.ok(after.built >= before.built && after.pitch >= before.pitch && after.turn >= before.turn);
